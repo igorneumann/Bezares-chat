@@ -208,9 +208,9 @@
     hit.addEventListener('mouseleave', hide);
 
     // Tabla con las mismas cifras, para lectores de pantalla
-    var tb = '<table class="chx-sr"><caption>' + esc(d.label || '') + '</caption><thead><tr><th></th>' + series.map(function (s) { return '<th>' + esc(s.name || '') + '</th>'; }).join('') + '</tr></thead><tbody>';
+    var tb = '<div class="chx-sr"><table><caption>' + esc(d.label || '') + '</caption><thead><tr><th></th>' + series.map(function (s) { return '<th>' + esc(s.name || '') + '</th>'; }).join('') + '</tr></thead><tbody>';
     labels.forEach(function (l, i) { tb += '<tr><th>' + esc(l) + '</th>' + series.map(function (s) { return '<td>' + fmt(s.data[i], f) + '</td>'; }).join('') + '</tr>'; });
-    box.insertAdjacentHTML('beforeend', tb + '</tbody></table>');
+    box.insertAdjacentHTML('beforeend', tb + '</tbody></table></div>'); // la tabla, dentro de un div de 1 px: una tabla no se encoge y alargaba la página
   }
   function esc(s) {
     return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });

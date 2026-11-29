@@ -601,7 +601,7 @@ tbody.mgroup.closed tr:not(.mhead){display:none!important}
 .chx-tip{position:absolute;z-index:5;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 18px rgba(16,24,40,.12);padding:8px 10px;font-size:12.5px;display:grid;gap:3px;min-width:140px;white-space:nowrap}
 .chx-tip b{font-weight:700;margin-bottom:2px}.chx-tip span{display:flex;align-items:center;gap:6px;color:var(--muted)}.chx-tip span i{width:8px;height:8px;border-radius:2px;flex:none}
 .chx-tip em{font-style:normal;color:var(--text);font-weight:600;margin-left:auto;padding-left:10px}.chx-tip .foot{border-top:1px solid var(--line);padding-top:4px;margin-top:2px}
-.chx-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.chx-sr{position:absolute;top:0;left:0;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 .chx-empty{color:var(--muted);margin:0;padding:20px 0;text-align:center}
 .chx-spark{margin-top:8px;height:32px}
 CSS;
