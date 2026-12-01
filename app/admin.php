@@ -1396,9 +1396,9 @@ CSS;
             $w[] = 'c.assigned_to = ?';
             $args[] = (int) $f['ag'];
         }
-        // Fechas: chats con actividad dentro del periodo.
+        // Fechas: chats que empezaron dentro del periodo (como en Estadísticas).
         if ($f['from'] !== '') {
-            $w[] = 'c.updated_at >= ?';
+            $w[] = 'c.created_at >= ?';
             $args[] = self::get_date('from')->getTimestamp() * 1000;
         }
         if ($f['to'] !== '') {
@@ -1449,8 +1449,9 @@ CSS;
         $per = 30;
         $pages = max(1, (int) ceil($total / $per));
         $page = min($page, $pages);
-        $groups = DB::rows("SELECT $pk AS pk, COUNT(*) AS n, MAX(c.updated_at) AS u, SUBSTRING_INDEX(GROUP_CONCAT(c.id ORDER BY c.updated_at DESC, c.id DESC), ',', 1) AS last_id
-            FROM conversations c WHERE $where GROUP BY pk ORDER BY u DESC LIMIT $per OFFSET " . (($page - 1) * $per), $args);
+        // En el archivo, por meses según el inicio del chat (como en Estadísticas); en abiertos, por la última actividad.
+        $groups = DB::rows("SELECT $pk AS pk, COUNT(*) AS n, MAX(c.updated_at) AS u, MAX(c.created_at) AS s, SUBSTRING_INDEX(GROUP_CONCAT(c.id ORDER BY c.updated_at DESC, c.id DESC), ',', 1) AS last_id
+            FROM conversations c WHERE $where GROUP BY pk ORDER BY " . ($view === 'cerrados' ? 's' : 'u') . " DESC LIMIT $per OFFSET " . (($page - 1) * $per), $args);
 
         $opts = function (array $list, $cur) {
             $o = '';
@@ -1473,7 +1474,7 @@ CSS;
             . '<div class="field"><label for="to">Hasta</label><input id="to" type="date" name="to" value="' . self::h($f['to']) . '"></div>'
             . '<button class="btn btn-primary">Buscar</button></form>';
 
-        // En el archivo, las filas van por meses (de la última actividad), con un resumen de cada mes
+        // En el archivo, las filas van por meses (del inicio del chat), con un resumen de cada mes
         $byMonth = $view === 'cerrados';
         $tbodies = '';
         $rows = '';
@@ -1488,7 +1489,7 @@ CSS;
                 $start = new DateTimeImmutable($month . '-01 00:00:00', tz());
                 $s = DB::row("SELECT COUNT(*) AS n, SUM(c.channel = 'web') AS web, SUM(c.channel = 'whatsapp') AS whatsapp, SUM(c.channel = 'facebook') AS facebook,
                     AVG(CASE WHEN c.first_response_at > c.created_at THEN c.first_response_at - c.created_at END) AS fr
-                    FROM conversations c WHERE $where AND c.updated_at >= ? AND c.updated_at < ?",
+                    FROM conversations c WHERE $where AND c.created_at >= ? AND c.created_at < ?",
                     array_merge($args, array($start->getTimestamp() * 1000, $start->modify('+1 month')->getTimestamp() * 1000)));
                 $sum = array(((int) $s['n'] === 1 ? '1 chat' : (int) $s['n'] . ' chats'));
                 foreach (self::CHANNELS as $k => $l) {
@@ -1508,7 +1509,7 @@ CSS;
             if (!$c) {
                 continue;
             }
-            $ym = self::when($g['u'], 'Y-m');
+            $ym = self::when($g['s'], 'Y-m');
             if ($byMonth && $ym !== $month) {
                 $flush();
                 $month = $ym;
