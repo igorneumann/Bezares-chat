@@ -171,6 +171,9 @@ class Core
         }
         $c = self::conv($id);
         $noEmail = $c['email'] === '';
+        if ($noEmail && self::has_no_email($id)) {
+            return; // no tiene correo: no se le puede decir que se le contestará por correo ni volver a pedírselo
+        }
         if (!self::bot_say($id, $noEmail ? 'window_noemail' : 'window_notice')) {
             return; // no se ha entregado: el cliente no lo sabe y el tiempo sigue contando
         }
@@ -295,6 +298,39 @@ class Core
         return preg_match('/[\x{1F000}-\x{1FAFF}\x{2600}-\x{27BF}\x{2B00}-\x{2BFF}\x{2300}-\x{23FF}\x{2190}-\x{21FF}\x{1F1E6}-\x{1F1FF}\x{FE0F}\x{200D}\x{20E3}\x{3030}\x{303D}\x{3297}\x{3299}\x{E0020}-\x{E007F}]/u', (string) $text) === 1;
     }
 
+    /**
+     * ¿Dice que no tiene correo (o que no quiere darlo)? Solo se mira cuando el robot le está pidiendo el correo.
+     * «no tengo correo», «no tengo», «no», «sin email», «I don't have an email», «não tenho email»…
+     */
+    public static function no_email($text)
+    {
+        $t = mb_strtolower((string) $text);
+        if (strpos($t, '@') !== false) {
+            return false;
+        }
+        $t = strtr($t, array('á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ã' => 'a', 'õ' => 'o', 'ç' => 'c', 'ñ' => 'n', "'" => '', '’' => '', '-' => ''));
+        $t = trim(preg_replace('/[^a-z]+/', ' ', $t));
+        $short = array('no', 'nop', 'nope', 'no tengo', 'no lo tengo', 'no tengo ninguno', 'ninguno', 'no uso', 'no quiero', 'prefiero no', 'no gracias',
+            'nao', 'nao tenho', 'i dont have', 'i dont have one', 'i do not have', 'i do not have one', 'dont have', 'dont have one', 'none', 'no thanks');
+        if (in_array($t, $short, true)) {
+            return true;
+        }
+        return preg_match('/\b(no|nao|sin|sem|dont|do not|have no|havent|without|not|nunca)\b(\s+\w+){0,5}\s+(correo|email|emails|mail|correio|electronico|eletronico)\b/', $t) === 1
+            || preg_match('/\b(prefiero no|no quiero|rather not|prefiro nao)\b(\s+\w+){0,3}\s+(darlo|dar|darte|darselo|compartir|share|give|dar)\b/', $t) === 1;
+    }
+
+    /** Se apunta que no tiene correo (180 días): el robot no se lo vuelve a pedir en este chat. */
+    public static function set_no_email($id)
+    {
+        cache_set('noemail:' . (int) $id, 1, 180 * 86400);
+        self::note($id, 'El cliente dice que no tiene correo: no se le vuelve a pedir.');
+    }
+
+    public static function has_no_email($id)
+    {
+        return (bool) cache_get('noemail:' . (int) $id);
+    }
+
     /** Primer correo válido que aparezca en el texto, o ''. */
     public static function find_email($text)
     {
@@ -368,6 +404,9 @@ class Core
             } elseif ($email !== '') { // solo ha dado el correo: no se le retiene por el nombre
                 $done = true;
             }
+        } elseif ($c['onboarding'] === 'email' && !$done && self::no_email($text)) {
+            self::set_no_email($c['id']); // dice que no tiene correo: no se le vuelve a pedir
+            $done = true;
         } elseif ($c['onboarding'] === 'email' && !$done) {
             self::insist_email($c, $text);
         }
@@ -381,7 +420,7 @@ class Core
             return;
         }
         self::update($c['id'], array('ooh_sent_at' => $now));
-        $asks = $c['email'] === '' && ($c['channel'] === 'web' || Settings::get('onboarding_social'));
+        $asks = $c['email'] === '' && ($c['channel'] === 'web' || Settings::get('onboarding_social')) && !self::has_no_email($c['id']);
         if ($asks && Flow::live() && Flow::wait_email($c['id'], true)) {
             return; // se lo pide la caja del correo y sigue por su camino
         }

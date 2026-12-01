@@ -824,11 +824,17 @@ class Flow
             $port = '0';
             switch ($x['type']) {
                 case 'say':
+                    if ($c['email'] === '' && (strpos($x['es'], '{email}') !== false || strpos($x['en'], '{email}') !== false)) {
+                        break; // no tenemos su correo: no se dice «te responderemos en {email}»
+                    }
                     $sent = Core::bot_text($id, Settings::pick($x['es'], $x['en'], $c['lang'], $c)) && $sent;
                     break;
                 case 'ask':
                     if (($x['kind'] === 'email' && $c['email'] !== '') || ($x['kind'] === 'name' && $c['name'] !== '')) {
                         break; // ya lo sabemos: no se pregunta
+                    }
+                    if ($x['kind'] === 'email' && Core::has_no_email($id)) {
+                        break; // ha dicho que no tiene correo: no se le vuelve a pedir
                     }
                     // Pregunta abierta justo antes de la AI («¿Con qué podemos ayudarle?»): si el primer mensaje del cliente ya era
                     // su consulta (no un simple «Hola»), no se le pregunta otra vez y la AI contesta con lo que escribió.
@@ -1029,6 +1035,11 @@ class Flow
                 Core::update($id, array('onboarding_tries' => (int) $c['onboarding_tries'] + 1));
                 Core::bot_say($id, 'name_emoji'); // no se guarda: se le vuelve a preguntar el nombre
             }
+            return;
+        }
+        if ($x['kind'] === 'email' && $email === '' && Core::no_email($text)) {
+            Core::set_no_email($id); // dice que no tiene correo: sigue sin él (por la salida «no» si la hay)
+            self::go($id, $g, $e[(int) $x['id']]['no'] ?? ($e[(int) $x['id']]['0'] ?? 0));
             return;
         }
         list($ok, $value, $port) = self::valid($x, $text, $email);
