@@ -802,7 +802,8 @@ class Flow
     {
         $id = (int) $c['id'];
         Core::update($id, array('flow_ver' => $ver) + ((int) $x['stop'] ? array('window_try_at' => $now) : array()));
-        $ok = self::go($id, $g, $next);
+        // Aviso del límite de 24 h a quien ha dicho que no tiene correo: en vez de pedírselo, que vuelva en horario laboral.
+        $ok = (int) $x['stop'] && $c['email'] === '' && Core::has_no_email($id) ? Core::bot_say($id, 'window_nomail') : self::go($id, $g, $next);
         $after = Core::conv($id);
         if ($after['onboarding'] === 'done') { // el camino ha terminado: si el robot esperaba una respuesta, la sigue esperando
             Core::update($id, array('onboarding' => $c['onboarding'], 'onboarding_tries' => (int) $c['onboarding_tries'], 'flow_ver' => (int) $c['flow_ver'], 'ooh_sent_at' => (int) $c['ooh_sent_at']));

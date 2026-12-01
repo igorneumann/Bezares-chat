@@ -1963,7 +1963,7 @@ CSS;
             'when' => 'Al recibir un correo válido, fuera de horario. Después, como mucho una vez cada 12 horas si vuelve a escribir.'),
         'reminder' => array('title' => 'Recordatorio', 'on' => 'reminder_enabled', 'msgs' => array('reminder' => ''), 'opts' => array('reminder_minutes'), 'vars' => array('name', 'company'),
             'when' => 'Si nadie contesta al cliente, solo en horario laboral. Además vuelve a sonar el aviso a los agentes.'),
-        'window'   => array('title' => 'Límite de 24 h (WhatsApp y Facebook)', 'on' => 'window_notice_enabled', 'msgs' => array('window_notice' => 'Si tenemos su correo', 'window_noemail' => 'Si no tenemos su correo'), 'opts' => array('window_hours'), 'vars' => array('name', 'email', 'company'),
+        'window'   => array('title' => 'Límite de 24 h (WhatsApp y Facebook)', 'on' => 'window_notice_enabled', 'msgs' => array('window_notice' => 'Si tenemos su correo', 'window_noemail' => 'Si no tenemos su correo', 'window_nomail' => 'Si dice que no tiene correo'), 'opts' => array('window_hours'), 'vars' => array('name', 'email', 'company'),
             'when' => 'WhatsApp y Facebook: si nadie ha contestado, avisa de que se responderá por correo y deja de contar el tiempo de respuesta. A las 24 h Meta ya no deja escribirle. Necesita el cron del servidor (o algún programa de Windows conectado a esa hora).'),
         'followup' => array('title' => 'Seguimiento', 'on' => 'followup_enabled', 'msgs' => array('followup' => ''), 'opts' => array('followup_hours'), 'vars' => array('name', 'company'),
             'when' => 'Si un agente contestó y el cliente no responde. Solo se envía dentro de las 24 h desde el último mensaje del cliente.'),

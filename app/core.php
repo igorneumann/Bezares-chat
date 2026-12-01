@@ -172,7 +172,12 @@ class Core
         $c = self::conv($id);
         $noEmail = $c['email'] === '';
         if ($noEmail && self::has_no_email($id)) {
-            return; // no tiene correo: no se le puede decir que se le contestará por correo ni volver a pedírselo
+            // Ha dicho que no tiene correo: se le avisa de que no podremos contestarle y de que vuelva en horario laboral.
+            if (self::bot_say($id, 'window_nomail')) {
+                self::update($id, array('window_notice_at' => $now) + ((int) $c['window_first_at'] ? array() : array('window_first_at' => $now)));
+                self::note($id, 'Aviso enviado: no tiene correo, que vuelva a contactar en horario laboral. Se deja de contar el tiempo de respuesta.');
+            }
+            return;
         }
         if (!self::bot_say($id, $noEmail ? 'window_noemail' : 'window_notice')) {
             return; // no se ha entregado: el cliente no lo sabe y el tiempo sigue contando
