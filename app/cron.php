@@ -2,6 +2,9 @@
 /** Tareas periódicas: recordatorios automáticos y limpieza de chats antiguos. */
 class Cron
 {
+    /** Sin respuesta del cliente a una pregunta del robot durante este tiempo: el chat se marca como resuelto. */
+    const IDLE_MS = 120000;
+
     /** Se llama desde cron.php y, como respaldo, desde cada sincronización del cliente (máx. 1 vez/min). */
     public static function tick($force = false)
     {
@@ -20,6 +23,21 @@ class Cron
     public static function reminders()
     {
         $now = now_ms();
+
+        // 0) El robot le ha preguntado algo (nombre, correo, una pregunta del diagrama…) y el cliente no contesta en 2 minutos:
+        //    se marca como resuelta. Si vuelve a escribir, Core::incoming la reabre y el robot sigue donde estaba.
+        //    No se tocan los chats que tiene que contestar el equipo: con una persona, pasados a una persona o con el aviso de 23 h.
+        $idle = DB::rows(
+            "SELECT c.*, (SELECT MAX(m.created_at) FROM messages m WHERE m.conversation_id = c.id AND m.direction = 'bot' AND m.deleted = 0) AS last_bot
+             FROM conversations c WHERE c.is_test = 0 AND c.status = 'open' AND c.onboarding <> 'done' AND c.onboarding <> ''
+             AND c.accepted_by = 0 AND c.first_response_at = 0 AND c.last_agent_at = 0 AND c.window_notice_at = 0
+             AND c.updated_at > ? HAVING last_bot > c.last_customer_at AND last_bot < ? LIMIT 50",
+            array($now - 86400000, $now - self::IDLE_MS)
+        );
+        foreach ($idle as $c) {
+            Core::note($c['id'], 'El cliente no ha contestado al robot en 2 minutos.');
+            Core::resolve($c, array('id' => 0, 'name' => 'El robot'), true);
+        }
 
         // 1) El cliente escribió y nadie contestó en X minutos (solo en horario laboral).
         if (Settings::get('reminder_enabled') && Hours::is_open($now)) {
