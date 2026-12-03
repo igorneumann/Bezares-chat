@@ -1975,6 +1975,8 @@ CSS;
             'when' => 'WhatsApp y Facebook: si nadie ha contestado, avisa de que se responderá por correo y deja de contar el tiempo de respuesta. A las 24 h Meta ya no deja escribirle. Necesita el cron del servidor (o algún programa de Windows conectado a esa hora).'),
         'followup' => array('title' => 'Seguimiento', 'on' => 'followup_enabled', 'msgs' => array('followup' => ''), 'opts' => array('followup_hours'), 'vars' => array('name', 'company'),
             'when' => 'Si un agente contestó y el cliente no responde. Solo se envía dentro de las 24 h desde el último mensaje del cliente.'),
+        'transcript' => array('title' => 'Transcripción por correo', 'on' => 'transcript_enabled', 'msgs' => array('transcript' => 'Introducción del correo'), 'opts' => array('transcript_minutes'), 'vars' => array('name', 'company'),
+            'when' => 'Cuando el chat lleva ese tiempo resuelto o cerrado, se envía la conversación al correo del cliente (si lo tenemos). Una vez por cierre; otra vez si se reabre y hay mensajes nuevos.'),
     );
 
     private static function robot_page($method, $me)
@@ -1987,7 +1989,7 @@ CSS;
         }
         $live = Flow::live();
         // Con el diagrama publicado, en «Tiempos y horario» solo quedan los pasos que no dependen del camino.
-        $only = $live ? array_values(array_diff(array('hours', 'ooh', 'reminder', 'window', 'followup'), Flow::handles_window() ? array('window') : array())) : array_keys(self::ROBOT);
+        $only = $live ? array_values(array_diff(array('hours', 'ooh', 'reminder', 'window', 'followup', 'transcript'), Flow::handles_window() ? array('window') : array())) : array_keys(self::ROBOT);
         if ($live) {
             $keep = array('robot_steps' => true, 'onboarding_social' => true);
             foreach ($only as $k) {
@@ -2113,6 +2115,8 @@ CSS;
                 . (in_array('window', $only, true) ? $v . $node('window', 'Límite de 24 h', 'A las {window_hours} horas, WhatsApp y Facebook') : '') . $slot('no_agent') . '</div>'
                 . '<div>' . $lab('El cliente no responde al agente') . $node('followup', 'Seguimiento', 'A las {followup_hours} horas') . $slot('no_client') . '</div></div></div>';
         }
+        // Al final: la transcripción por correo cuando termina la conversación.
+        $diagram = substr($diagram, 0, -6) . $v . $start('Termina la conversación') . $v . $node('transcript', 'Transcripción por correo', 'A los {transcript_minutes} minutos de terminar') . '</div>';
         $used = array('robot_steps' => true);
         $area = function ($k, $lang) use ($f, &$used) {
             $used[$k] = true;
