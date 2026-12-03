@@ -78,6 +78,11 @@ class Settings
                 array('k' => 'followup_hours', 'label' => 'Horas sin respuesta del cliente', 'type' => 'number', 'def' => 20, 'min' => 1, 'max' => 23, 'help' => 'Recomendado 20, para que llegue antes de que se cierre la ventana de 24 h.'),
                 array('k' => 'followup_es', 'label' => 'Mensaje de seguimiento (ES)', 'type' => 'textarea', 'def' => '¿Podemos ayudarte en algo más? Responde a este mensaje si necesitas cualquier cosa.'),
                 array('k' => 'followup_en', 'label' => 'Mensaje de seguimiento (EN)', 'type' => 'textarea', 'def' => 'Can we help you with anything else? Just reply to this message if you need anything.'),
+                array('k' => 'transcript_enabled', 'label' => 'Enviar la transcripciÃ³n al cliente al terminar', 'type' => 'bool', 'def' => 0,
+                    'help' => 'Cuando el chat lleva un rato resuelto o cerrado, se envÃ­a la conversaciÃ³n al correo del cliente (si lo tenemos). Si se reabre y se vuelve a cerrar con mensajes nuevos, se envÃ­a otra vez. Necesita el correo del servidor configurado.'),
+                array('k' => 'transcript_minutes', 'label' => 'Minutos despuÃ©s de terminar', 'type' => 'number', 'def' => 30, 'min' => 1, 'max' => 1440, 'help' => 'Espera para no enviarla si el cliente vuelve a escribir enseguida.'),
+                array('k' => 'transcript_es', 'label' => 'IntroducciÃ³n del correo de la transcripciÃ³n (ES)', 'type' => 'textarea', 'def' => 'Hola {name}, gracias por escribirnos. Te enviamos la conversaciÃ³n que mantuviste con {company} para que la tengas a mano. Los enlaces a archivos adjuntos caducan en 7 dÃ­as.'),
+                array('k' => 'transcript_en', 'label' => 'IntroducciÃ³n del correo de la transcripciÃ³n (EN)', 'type' => 'textarea', 'def' => 'Hi {name}, thank you for contacting us. Here is a copy of your conversation with {company}. Links to attachments expire in 7 days.'),
             )),
             array('group' => 'Limpieza y estadísticas', 'fields' => array(
                 array('k' => 'retention_months', 'label' => 'Borrar chats inactivos tras (meses)', 'type' => 'number', 'def' => 12, 'help' => '0 = no borrar nunca. También se borran los archivos adjuntos.'),

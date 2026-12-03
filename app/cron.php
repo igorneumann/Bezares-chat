@@ -71,6 +71,7 @@ class Cron
             }
         }
 
+        Core::send_transcripts($now); // transcripción al cliente cuando el chat ha terminado (si está activada)
         Flow::cron($now); // cajas de tiempo del diagrama publicado
         Robot::cron($now); // mensajes por tiempo añadidos en el robot anterior
 

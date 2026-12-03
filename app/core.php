@@ -336,6 +336,72 @@ class Core
         return (bool) cache_get('noemail:' . (int) $id);
     }
 
+    /** La conversación como texto, mensaje a mensaje (lo que vio el cliente), para enviarla por correo. Sin notas internas. */
+    public static function transcript_lines($c)
+    {
+        $rows = DB::rows("SELECT * FROM messages WHERE conversation_id = ? AND direction <> 'system' AND deleted = 0 ORDER BY id LIMIT 2000", array($c['id']));
+        $company = (string) Settings::get('company_name');
+        $tz = tz();
+        $lines = array();
+        foreach ($rows as $m) {
+            $when = (new DateTimeImmutable('@' . intdiv((int) $m['created_at'], 1000)))->setTimezone($tz)->format('d/m/Y H:i');
+            if ($m['direction'] === 'in') {
+                $who = $c['name'] !== '' ? $c['name'] : 'Cliente';
+                $body = (string) $m['body']; // lo que escribió el cliente
+            } elseif ($m['direction'] === 'out') {
+                $who = Auth::first_name($m['agent_id']) . ' (' . $company . ')';
+                $body = $m['body_translated'] ? (string) $m['body_translated'] : (string) $m['body']; // lo que recibió el cliente
+            } else {
+                $who = $company;
+                $body = (string) $m['body'];
+            }
+            $text = '[' . $when . '] ' . $who . ":\n" . ($body !== '' ? $body : '');
+            if ($m['media_url']) {
+                // Enlace firmado con validez de 7 días para que el destinatario pueda abrir los adjuntos.
+                $text .= ($body !== '' ? "\n" : '') . '📎 ' . ($m['media_name'] ?: 'Adjunto') . ': ' . Media::url($m['media_url'], 7 * 86400);
+            }
+            $lines[] = $text;
+        }
+        return $lines;
+    }
+
+    /**
+     * Transcripción automática al terminar (Configuración → Robot): se envía al correo del cliente cuando el chat lleva un rato
+     * resuelto o cerrado. Una sola vez por conversación, salvo que después haya mensajes nuevos (se reabrió y se volvió a cerrar).
+     */
+    public static function send_transcripts($now)
+    {
+        if (!Settings::get('transcript_enabled')) {
+            return;
+        }
+        $wait = max(1, min(1440, (int) Settings::get('transcript_minutes'))) * 60000;
+        $rows = DB::rows("SELECT * FROM conversations WHERE is_test = 0 AND status IN ('resolved', 'closed') AND email <> ''
+            AND updated_at < ? AND updated_at > ? ORDER BY updated_at LIMIT 20", array($now - $wait, $now - 7 * 86400000));
+        foreach ($rows as $c) {
+            $last = (int) DB::val("SELECT MAX(id) FROM messages WHERE conversation_id = ? AND direction <> 'system' AND deleted = 0", array($c['id']));
+            $key = 'transcript:' . (int) $c['id'];
+            if (!$last || $last <= (int) cache_get($key)) {
+                continue;
+            }
+            cache_set($key, $last, 400 * 86400); // antes de enviar: si el envío falla, no se repite en bucle
+            if (!DB::val("SELECT 1 FROM messages WHERE conversation_id = ? AND direction = 'in' AND deleted = 0 LIMIT 1", array($c['id'])) || !valid_email($c['email'])) {
+                continue;
+            }
+            $lines = self::transcript_lines($c);
+            $company = (string) Settings::get('company_name');
+            $start = (new DateTimeImmutable('@' . intdiv((int) $c['created_at'], 1000)))->setTimezone(tz())->format('d/m/Y');
+            $intro = preg_replace('/^(Hola|Hi|Hello) ,/u', '$1,', trim(Settings::text('transcript', $c['lang'], $c)));
+            $en = lang_norm($c['lang']) !== '' && lang_norm($c['lang']) !== 'es';
+            $subject = ($en ? 'Your conversation with ' : 'Tu conversación con ') . $company . ' (' . $start . ')';
+            $body = $intro . "\n\n" . str_repeat('-', 50) . "\n\n" . implode("\n\n", $lines) . "\n\n" . str_repeat('-', 50) . "\n" . $company;
+            if (Mailer::send($c['email'], $subject, $body)) {
+                self::note($c['id'], 'Transcripción enviada automáticamente al cliente por correo (' . $c['email'] . ').');
+            } else {
+                log_error('Transcripción automática del chat ' . (int) $c['id'] . ': ' . Mailer::$lastError);
+            }
+        }
+    }
+
     /** Primer correo válido que aparezca en el texto, o ''. */
     public static function find_email($text)
     {

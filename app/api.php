@@ -675,29 +675,9 @@ class Api
                 throw new ApiError('Has enviado demasiados correos en la última hora. Inténtalo más tarde.', 429);
             }
         }
-        $rows = DB::rows("SELECT * FROM messages WHERE conversation_id = ? AND direction <> 'system' AND deleted = 0 ORDER BY id LIMIT 2000", array($c['id']));
         $company = (string) Settings::get('company_name');
         $tz = tz();
-        $lines = array();
-        foreach ($rows as $m) {
-            $when = (new DateTimeImmutable('@' . intdiv((int) $m['created_at'], 1000)))->setTimezone($tz)->format('d/m/Y H:i');
-            if ($m['direction'] === 'in') {
-                $who = $c['name'] !== '' ? $c['name'] : 'Cliente';
-                $body = (string) $m['body']; // lo que escribió el cliente
-            } elseif ($m['direction'] === 'out') {
-                $who = Auth::first_name($m['agent_id']) . ' (' . $company . ')';
-                $body = $m['body_translated'] ? (string) $m['body_translated'] : (string) $m['body']; // lo que recibió el cliente
-            } else {
-                $who = $company;
-                $body = (string) $m['body'];
-            }
-            $text = '[' . $when . '] ' . $who . ":\n" . ($body !== '' ? $body : '');
-            if ($m['media_url']) {
-                // Enlace firmado con validez de 7 días para que el destinatario pueda abrir los adjuntos.
-                $text .= ($body !== '' ? "\n" : '') . '📎 ' . ($m['media_name'] ?: 'Adjunto') . ': ' . Media::url($m['media_url'], 7 * 86400);
-            }
-            $lines[] = $text;
-        }
+        $lines = Core::transcript_lines($c);
         if (!$lines) {
             throw new ApiError('La conversación no tiene mensajes');
         }
