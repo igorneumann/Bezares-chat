@@ -429,6 +429,17 @@ class Api
     }
 
     /** Sincronización incremental (cada ~2 s). */
+    /** Chats de los últimos 7 días: cuántos, cuántos contestados y la mediana de la primera respuesta (ms). */
+    private static function week_summary()
+    {
+        try {
+            $s = Stats::compute(date('Y-m-d', time() - 6 * 86400), date('Y-m-d'), max(1, (int) Settings::get('stats_threshold')));
+            return array('total' => $s['total'], 'answered' => $s['answered'], 'median' => $s['median']);
+        } catch (Throwable $e) {
+            return null;
+        }
+    }
+
     private static function sync()
     {
         $a = Auth::require_agent();
@@ -477,6 +488,8 @@ class Api
             'signups'       => Roles::can($a, 'admin_panel') ? Signup::pending() : array(),
             'ringing'       => $ringing,
             'typing'        => $typing,
+            // Resumen de los últimos 7 días para el programa de Windows (lo enseña sin un chat abierto); solo en la carga completa
+            'week'          => $since === 0 ? self::week_summary() : null,
         );
     }
 

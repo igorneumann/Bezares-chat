@@ -612,6 +612,54 @@ html{scroll-behavior:smooth}
 @media (min-width:1600px){.main{max-width:1560px;padding:32px 44px 64px}.field>input:not([type=checkbox]):not([type=radio]):not([type=color]),.field>select,.field>textarea{max-width:960px}}
 @media (min-width:2000px){:root{--fs:1.08}.main{max-width:1880px;padding:36px 56px 72px}.side{width:264px;padding:26px 16px}.kpis{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}.card{padding:26px}}
 @media (min-width:2400px){:root{--fs:1.14}.main{max-width:2120px}}
+/* Chats: bandeja como la de Lumen. Lista a la izquierda, conversación (o resumen) en el centro y ficha del cliente a la derecha */
+.ibx{display:grid;grid-template-columns:330px minmax(0,1fr);height:calc(100vh - 150px);min-height:520px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.ibx.ibx-open{grid-template-columns:330px minmax(0,1fr) 300px}
+.ibx-list{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line)}
+.ibx-tabs{display:flex;gap:4px;padding:10px 10px 0}
+.ibx-tabs a{flex:1;text-align:center;padding:7px 6px;border-radius:8px;color:var(--muted);font-weight:600;font-size:calc(13px*var(--fs));text-decoration:none;white-space:nowrap}
+.ibx-tabs a span{font-weight:400;font-size:calc(12px*var(--fs))}
+.ibx-tabs a:hover{background:var(--bg);color:var(--text)}.ibx-tabs a.on{background:var(--brand-l);color:var(--brand)}
+.ibx-bar{display:flex;flex-direction:column;gap:6px;padding:10px;border-bottom:1px solid var(--line)}
+.ibx-bar input[type=search]{width:100%}
+.ibx-row{display:flex;gap:6px}.ibx-row select{flex:1;min-width:0}
+.ibx-more summary{cursor:pointer;color:var(--muted);font-size:calc(13px*var(--fs))}
+.ibx-more-in{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.ibx-more-in label{display:flex;flex-direction:column;gap:2px;font-size:calc(12px*var(--fs));color:var(--muted)}
+.ibx-more-in select,.ibx-more-in input{width:100%;min-width:0}
+.ibx-count{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;font-size:calc(13px*var(--fs))}
+.ibx-items{flex:1;overflow-y:auto;min-height:0}
+.ibx-none{padding:16px 12px}
+.ibx-mh{position:sticky;top:0;z-index:1;display:flex;flex-direction:column;padding:8px 12px;background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.ibx-mh small{color:var(--muted);font-size:calc(12px*var(--fs))}
+.ibx-it{display:flex;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+.ibx-it:hover{background:var(--bg)}.ibx-it.on{background:var(--brand-l);box-shadow:inset 3px 0 0 var(--brand)}
+.ibx-it .av{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--brand-l);color:var(--brand);font-weight:700;font-size:calc(12px*var(--fs))}
+.ibx-it .grow{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ibx-t{display:flex;gap:6px;align-items:baseline}.ibx-t b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ibx-t small{color:var(--muted);font-size:calc(12px*var(--fs));white-space:nowrap}
+.ibx-p{color:var(--muted);font-size:calc(13px*var(--fs));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ibx-tags{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.ibx-who{color:var(--muted);font-size:calc(12px*var(--fs));margin-left:auto}
+.ibx-list .pager{margin:0;padding:8px 10px;border-top:1px solid var(--line)}
+.ibx-main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.ibx-hd{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.ibx-hd h2{margin:0;font-size:calc(17px*var(--fs))}.ibx-hd .grow{flex:1;min-width:0}
+.ibx-back{display:none}
+.ibx-thread.tconv{flex:1;max-height:none;margin:0;border:0;border-radius:0}
+.ibx-older{padding:8px 16px}
+.ibx-side{min-height:0;overflow-y:auto;padding:16px;border-left:1px solid var(--line)}
+.ibx-side h2{font-size:calc(15px*var(--fs));margin:0 0 10px}
+.ibx-sum{margin:auto;width:100%;max-width:600px;padding:30px 24px;text-align:center}
+.ibx-sum h2{margin:0 0 16px;font-size:calc(19px*var(--fs))}
+.ibx-sum-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px}
+.ibx-sum-it{display:flex;flex-direction:column;align-items:center;gap:3px;padding:14px 8px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--muted);font-size:calc(12.5px*var(--fs));line-height:1.25;text-decoration:none}
+.ibx-sum-it:hover{border-color:var(--brand)}
+.ibx-sum-it b{font-size:calc(24px*var(--fs));line-height:1;color:var(--text)}
+.ibx-sum-it.wa b{color:var(--warn)}.ibx-sum-it.no b{color:var(--bad)}.ibx-sum-it.ok b{color:var(--ok)}
+.ibx-sum-ch{margin:14px 0 4px;font-size:calc(13.5px*var(--fs))}
+.ibx-sum-week{margin:4px 0 0;font-size:calc(13.5px*var(--fs));color:var(--muted)}.ibx-sum-week b{color:var(--text)}
+.ibx-sum-go{margin:18px 0 6px}.ibx-sum-hint{margin:0;font-size:calc(13px*var(--fs))}
+@media (max-width:1250px){.ibx.ibx-open{grid-template-columns:300px minmax(0,1fr)}.ibx-side{display:none}}
+@media (max-width:900px){.ibx,.ibx.ibx-open{grid-template-columns:1fr;height:auto;min-height:0}.ibx-list{border-right:0}.ibx-items{max-height:none}.ibx.ibx-open .ibx-list,.ibx:not(.ibx-open) .ibx-main{display:none}.ibx-back{display:inline-flex}.ibx-thread.tconv{min-height:60vh}}
 CSS;
     }
 
@@ -1385,13 +1433,13 @@ CSS;
         $page = max(1, min(100000, (int) $get('pg')));
 
         $id = (int) $get('id');
+        $openC = null; // el chat abierto (en el centro de la bandeja, con la ficha del cliente a la derecha)
         if ($id) {
-            $c = Core::conv($id);
-            if ($c && empty($c['is_test'])) {
-                self::chat_view($me, $c, $names, $keep + ($page > 1 ? array('pg' => $page) : array()));
+            $openC = Core::conv($id);
+            if (!$openC || !empty($openC['is_test'])) {
+                self::flash('Ese chat ya no existe.', true);
+                self::redirect('/admin/chats' . ($keep ? '?' . http_build_query($keep) : ''));
             }
-            self::flash('Ese chat ya no existe.', true);
-            self::redirect('/admin/chats' . ($keep ? '?' . http_build_query($keep) : ''));
         }
 
         $w = array('c.is_test = 0');
@@ -1468,19 +1516,21 @@ CSS;
             }
             return $o;
         };
-        $html = '<div class="tabs" role="tablist">';
+        $pgKeep = $page > 1 ? array('pg' => $page) : array();
+        $html = '<div class="ibx-tabs" role="tablist">';
         foreach ($views as $k => $l) {
-            $html .= '<a class="btn' . ($k === $view ? ' on' : '') . '" href="/admin/chats?' . self::h(http_build_query(array('v' => $k) + $filters)) . '"' . ($k === $view ? ' aria-current="page"' : '') . '>'
-                . self::h($l) . ' <span class="badge b-off">' . $counts[$k] . '</span></a>';
+            $html .= '<a class="' . ($k === $view ? 'on' : '') . '" href="/admin/chats?' . self::h(http_build_query(array('v' => $k) + $filters)) . '"' . ($k === $view ? ' aria-current="page"' : '') . '>'
+                . self::h($l) . ' <span>' . $counts[$k] . '</span></a>';
         }
-        $html .= '</div><form method="get" action="/admin/chats" class="card chat-bar"><input type="hidden" name="v" value="' . self::h($view) . '">'
-            . '<div class="field q"><label for="q">Buscar</label><input id="q" type="text" name="q" maxlength="100" value="' . self::h($f['q']) . '" placeholder="Nombre, correo, teléfono o texto del chat"></div>'
-            . '<div class="field"><label for="ch">Canal</label><select id="ch" name="ch">' . $opts(array('' => 'Todos') + self::CHANNELS, $f['ch']) . '</select></div>'
-            . '<div class="field"><label for="st">Estado</label><select id="st" name="st">' . $opts(array_intersect_key($states, array_flip($viewStates[$view])), $f['st']) . '</select></div>'
-            . '<div class="field"><label for="ag">Atiende</label><select id="ag" name="ag">' . $opts(array('' => 'Cualquiera') + $names, $f['ag']) . '</select></div>'
-            . '<div class="field"><label for="from">Desde</label><input id="from" type="date" name="from" value="' . self::h($f['from']) . '"></div>'
-            . '<div class="field"><label for="to">Hasta</label><input id="to" type="date" name="to" value="' . self::h($f['to']) . '"></div>'
-            . '<button class="btn btn-primary">Buscar</button></form>';
+        $more = $f['ch'] !== '' || $f['ag'] !== '' || $f['from'] !== '' || $f['to'] !== '';
+        $html .= '</div><form method="get" action="/admin/chats" class="ibx-bar"><input type="hidden" name="v" value="' . self::h($view) . '">'
+            . '<input type="search" name="q" maxlength="100" value="' . self::h($f['q']) . '" placeholder="Buscar: nombre, correo, teléfono o texto" aria-label="Buscar">'
+            . '<div class="ibx-row"><select name="st" aria-label="Estado">' . $opts(array_intersect_key($states, array_flip($viewStates[$view])), $f['st']) . '</select><button class="btn btn-primary btn-sm">Buscar</button></div>'
+            . '<details class="ibx-more"' . ($more ? ' open' : '') . '><summary>Más filtros</summary><div class="ibx-more-in">'
+            . '<label>Canal<select name="ch">' . $opts(array('' => 'Todos') + self::CHANNELS, $f['ch']) . '</select></label>'
+            . '<label>Atiende<select name="ag">' . $opts(array('' => 'Cualquiera') + $names, $f['ag']) . '</select></label>'
+            . '<label>Desde<input type="date" name="from" value="' . self::h($f['from']) . '"></label>'
+            . '<label>Hasta<input type="date" name="to" value="' . self::h($f['to']) . '"></label></div></details></form>';
 
         // En el archivo, las filas van por meses (del inicio del chat), con un resumen de cada mes
         $byMonth = $view === 'cerrados';
@@ -1492,7 +1542,7 @@ CSS;
                 return;
             }
             if (!$byMonth) {
-                $tbodies .= '<tbody>' . $rows . '</tbody>';
+                $tbodies .= $rows;
             } else {
                 $start = new DateTimeImmutable($month . '-01 00:00:00', tz());
                 $s = DB::row("SELECT COUNT(*) AS n, SUM(c.channel = 'web') AS web, SUM(c.channel = 'whatsapp') AS whatsapp, SUM(c.channel = 'facebook') AS facebook,
@@ -1508,10 +1558,12 @@ CSS;
                 if ($s['fr'] !== null) {
                     $sum[] = '1.ª respuesta media ' . self::dur((int) round($s['fr']));
                 }
-                $tbodies .= self::month_group(self::month_label($month), implode(' · ', $sum), $tbodies === '', 6, $rows);
+                $tbodies .= '<div class="ibx-mh"><b>' . self::h(self::month_label($month)) . '</b><small>' . self::h(implode(' · ', $sum)) . '</small></div>' . $rows;
             }
             $rows = '';
         };
+        // La persona del chat abierto (misma clave que $pk) se marca en la lista
+        $openPk = !$openC ? '' : ($openC['email'] !== '' ? 'e:' . mb_strtolower($openC['email']) : ($openC['phone'] !== '' ? 'p:' . $openC['phone'] : 'c:' . (int) $openC['id']));
         foreach ($groups as $g) {
             $c = Core::conv($g['last_id']);
             if (!$c) {
@@ -1524,13 +1576,13 @@ CSS;
             }
             $n = (int) $g['n'];
             $asg = (int) $c['assigned_to'];
-            $rows .= '<tr class="chat-row"><td><b>' . self::h(self::conv_name($c)) . '</b>' . ($n > 1 ? ' <span class="badge b-off">' . $n . ' chats</span>' : '')
-                . ($c['email'] !== '' ? '<br><small>' . self::h($c['email']) . '</small>' : '')
-                . '<div class="prev-line">' . self::h(mb_substr($c['last_preview'], 0, 110)) . '</div></td>'
-                . '<td>' . self::h(self::CHANNELS[$c['channel']] ?? $c['channel']) . '</td><td>' . self::conv_badge($c) . '</td>'
-                . '<td>' . ($asg ? self::h($names[$asg] ?? '(eliminado)') : '<span class="muted">Sin asignar</span>') . '</td>'
-                . '<td><small>' . self::when($c['updated_at']) . '</small></td>'
-                . '<td class="actions">' . ($c['status'] === 'open' ? self::resolve_button($me, $c, $keep + ($page > 1 ? array('pg' => $page) : array())) . ' ' : '') . self::nav_button('Ver', '/admin/chats', 'btn btn-secondary btn-sm', array('id' => (int) $c['id']) + $keep + ($page > 1 ? array('pg' => $page) : array())) . '</td></tr>';
+            $on = $openPk !== '' && $g['pk'] === $openPk;
+            $name = self::conv_name($c);
+            $rows .= '<a class="ibx-it' . ($on ? ' on' : '') . '" href="/admin/chats?' . self::h(http_build_query(array('id' => (int) $c['id']) + $keep + $pgKeep)) . '"' . ($on ? ' aria-current="true"' : '') . '>'
+                . '<span class="av">' . self::h(mb_strtoupper(mb_substr($name, 0, 2))) . '</span><span class="grow"><span class="ibx-t"><b>' . self::h($name) . '</b><small>' . self::when($c['updated_at'], 'd/m H:i') . '</small></span>'
+                . '<span class="ibx-p">' . self::h(mb_substr($c['last_preview'], 0, 110)) . '</span>'
+                . '<span class="ibx-tags"><span class="badge b-off">' . self::h(self::CHANNELS[$c['channel']] ?? $c['channel']) . '</span>' . self::conv_badge($c)
+                . ($n > 1 ? '<span class="badge b-off">' . $n . ' chats</span>' : '') . '<span class="ibx-who">' . ($asg ? self::h($names[$asg] ?? '(eliminado)') : 'Sin asignar') . '</span></span></span></a>';
         }
         $flush();
         $pager = '';
@@ -1539,11 +1591,21 @@ CSS;
                 . '<span class="muted">Página ' . $page . ' de ' . $pages . '</span>'
                 . '<div>' . ($page < $pages ? self::nav_button('Más antiguos →', '/admin/chats', 'btn btn-secondary btn-sm', $keep + array('pg' => $page + 1)) : '') . '</div></div>';
         }
-        $html .= '<div class="card">'
-            . '<div class="pager" style="margin:0 0 12px"><span class="muted">' . ($total === 1 ? '1 conversación' : $total . ' conversaciones') . '</span>'
-            . ($filters ? self::nav_button('Quitar filtros', '/admin/chats', 'btn btn-ghost btn-sm', array('v' => $view)) : '') . '</div>'
-            . ($tbodies ? '<div class="table-wrap"><table><thead><tr><th>Cliente</th><th>Canal</th><th>Estado</th><th>Atiende</th><th>Última actividad</th><th></th></tr></thead>' . $tbodies . '</table></div>' . $pager
-                : '<p class="muted">' . ($filters ? 'Ningún chat coincide con estos filtros.' : ($view === 'abiertos' ? 'No hay chats abiertos.' : ($view === 'cerrados' ? 'Todavía no hay chats resueltos ni cerrados.' : 'Todavía no hay chats.'))) . '</p>') . '</div>';
+        $list = $html . '<div class="ibx-count"><span class="muted">' . ($total === 1 ? '1 conversación' : $total . ' conversaciones') . '</span>'
+            . ($filters ? '<a class="btn btn-ghost btn-sm" href="/admin/chats?v=' . self::h($view) . '">Quitar filtros</a>' : '') . '</div>'
+            . '<div class="ibx-items">' . ($tbodies !== '' ? $tbodies : '<p class="muted ibx-none">' . ($filters ? 'Ningún chat coincide con estos filtros.' : ($view === 'abiertos' ? 'No hay chats abiertos.' : ($view === 'cerrados' ? 'Todavía no hay chats resueltos ni cerrados.' : 'Todavía no hay chats.'))) . '</p>') . '</div>' . $pager;
+        if ($openC) {
+            $parts = self::chat_parts($me, $openC, $names, $keep + $pgKeep);
+            $main = '<header class="ibx-hd"><a class="btn btn-secondary btn-sm ibx-back" href="/admin/chats?' . self::h(http_build_query($keep + $pgKeep)) . '" aria-label="Volver a la lista">‹</a><div class="grow"><h2>' . self::h($parts['title']) . '</h2><small class="muted">Consultar un chat no lo marca como leído ni atendido</small></div>'
+                . self::resolve_button($me, $openC, array('id' => (int) $openC['id']) + $keep + $pgKeep, $openC['status'] === 'open' ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm') . '</header>' . $parts['thread'];
+            $side = $parts['side'];
+        } else {
+            $main = self::chats_summary($keep);
+            $side = '';
+        }
+        $html = '<div class="ibx' . ($openC ? ' ibx-open' : '') . '"><section class="ibx-list" aria-label="Conversaciones">' . $list . '</section>'
+            . '<section class="ibx-main" aria-label="' . ($openC ? 'Conversación' : 'Resumen') . '">' . $main . '</section>'
+            . ($side !== '' ? '<aside class="ibx-side" aria-label="Ficha del cliente">' . $side . '</aside>' : '') . '</div>';
         self::layout('Chats', 'Consulta de todos los chats del equipo', $html, $me);
     }
 
@@ -1563,8 +1625,9 @@ CSS;
             . '<b>' . self::h($label) . '</b><span class="muted">' . self::h($summary) . '</span></button></td></tr>' . $rows . '</tbody>';
     }
 
-    /** Conversación completa de la persona del chat $c: todos sus chats y canales en un solo hilo (solo lectura). */
-    private static function chat_view($me, $c, array $names, array $back)
+    /** Conversación completa de la persona del chat $c: todos sus chats y canales en un solo hilo (solo lectura). Devuelve
+     *  el hilo (centro de la bandeja), la ficha del cliente (derecha) y el nombre. */
+    private static function chat_parts($me, $c, array $names, array $back)
     {
         $convs = array((int) $c['id'] => $c);
         foreach (Core::person_convs($c, 'is_test = 0', 200) as $r) {
@@ -1670,14 +1733,57 @@ CSS;
         $older = $more ? self::nav_button('↑ Ver mensajes anteriores', '/admin/chats', 'btn btn-secondary btn-sm', array('id' => (int) $c['id'], 'before' => (int) $msgs[0]['id']) + $back) : '';
         $newer = $before ? self::nav_button('↓ Volver a los últimos', '/admin/chats', 'btn btn-secondary btn-sm', array('id' => (int) $c['id']) + $back) : '';
 
-        $html = '<div class="split"><div class="card">' . ($older ? '<div style="margin-bottom:12px">' . $older . '</div>' : '')
-            . '<div class="tconv tall" data-end tabindex="0" aria-label="Mensajes">' . ($t ?: '<p class="muted">Sin mensajes.</p>') . '</div>'
-            . ($newer ? '<div style="margin-top:12px">' . $newer . '</div>' : '') . '</div>'
-            . '<div class="card"><h2>Cliente</h2>' . ($dl !== '' ? '<dl class="facts">' . $dl . '</dl>' : '<p class="muted">Sin datos de contacto.</p>')
+        $thread = ($older ? '<div class="ibx-older">' . $older . '</div>' : '')
+            . '<div class="tconv ibx-thread" data-end tabindex="0" aria-label="Mensajes">' . ($t ?: '<p class="muted">Sin mensajes.</p>') . '</div>'
+            . ($newer ? '<div class="ibx-older">' . $newer . '</div>' : '');
+        $side = '<h2>Cliente</h2>' . ($dl !== '' ? '<dl class="facts">' . $dl . '</dl>' : '<p class="muted">Sin datos de contacto.</p>')
             . '<h2>' . (count($convs) === 1 ? '1 chat' : count($convs) . ' chats de esta persona') . '</h2><ul class="chat-list">' . $list . '</ul>'
-            . (count($convs) > 1 ? '<p class="muted">Agrupados por el mismo correo o teléfono. En la web, el correo lo escribe el visitante y no está verificado.</p>' : '') . '</div></div>';
-        $title = $field('name') !== '' ? $field('name') : self::conv_name($c);
-        self::layout($title, 'Consultar un chat no lo marca como leído ni atendido', $html, $me, '<div class="ai-acts">' . self::resolve_button($me, $c, array('id' => (int) $c['id']) + $back, $c['status'] === 'open' ? 'btn btn-primary' : 'btn btn-secondary') . self::nav_button('← Volver a los chats', '/admin/chats', 'btn btn-secondary', $back) . '</div>');
+            . (count($convs) > 1 ? '<p class="muted">Agrupados por el mismo correo o teléfono. En la web, el correo lo escribe el visitante y no está verificado.</p>' : '');
+        return array('thread' => $thread, 'side' => $side, 'title' => $field('name') !== '' ? $field('name') : self::conv_name($c));
+    }
+
+    /**
+     * Lo que se ve en la pestaña Chats sin un chat elegido: el resumen (como en la bandeja de Lumen). Cada cifra lleva a la
+     * lista filtrada; debajo, los abiertos por canal, los últimos 7 días y «Abrir el que más espera».
+     */
+    private static function chats_summary(array $keep)
+    {
+        $now = (int) round(microtime(true) * 1000);
+        $today = (new DateTimeImmutable('today', tz()))->getTimestamp() * 1000;
+        $wait = "c.status = 'open' AND c.last_customer_at > GREATEST(c.last_agent_at, c.window_notice_at)";
+        $n = function ($cond, $args = array()) { return (int) DB::val("SELECT COUNT(*) FROM conversations c WHERE c.is_test = 0 AND $cond", $args); };
+        $base = array_intersect_key($keep, array_flip(array('q', 'ch', 'ag', 'from', 'to')));
+        $u = function ($p) use ($base) { return '/admin/chats?' . http_build_query($p + $base); };
+        $k = array(
+            array('Esperan respuesta', $n($wait), 'wa', $u(array('v' => 'abiertos', 'st' => 'waiting'))),
+            array('Sin atender', $n("c.status = 'open' AND c.accepted_at = 0 AND c.updated_at > ?", array($now - 7 * 86400000)), 'no', $u(array('v' => 'abiertos'))),
+            array('Sin asignar', $n("c.status = 'open' AND c.assigned_to = 0"), '', $u(array('v' => 'abiertos', 'st' => 'unassigned'))),
+            array('Abiertos', $n("c.status = 'open'"), '', $u(array('v' => 'abiertos'))),
+            array('Resueltos hoy', $n("c.status = 'resolved' AND c.resolved_at >= ?", array($today)), 'ok', $u(array('v' => 'cerrados', 'st' => 'resolved'))),
+        );
+        $tiles = '';
+        foreach ($k as $x) {
+            $tiles .= '<a class="ibx-sum-it' . ($x[1] && $x[2] ? ' ' . $x[2] : '') . '" href="' . self::h($x[3]) . '" title="Ver en la lista"><b>' . $x[1] . '</b><span>' . $x[0] . '</span></a>';
+        }
+        $ch = array();
+        foreach (DB::rows("SELECT channel, COUNT(*) n FROM conversations c WHERE c.is_test = 0 AND c.status = 'open' GROUP BY channel ORDER BY n DESC") as $r) {
+            $ch[] = self::h(self::CHANNELS[$r['channel']] ?? $r['channel']) . ' ' . (int) $r['n'];
+        }
+        $week = '';
+        try {
+            $s = Stats::compute(date('Y-m-d', time() - 6 * 86400), date('Y-m-d'), max(1, (int) Settings::get('stats_threshold')));
+            if ($s['total'] > 0) {
+                $week = '<p class="ibx-sum-week">Últimos 7 días: <b>' . $s['total'] . ' chats</b> · ' . (int) round($s['answered'] * 100 / $s['total']) . ' % contestados'
+                    . ($s['median'] !== null ? ' · primera respuesta en <b>' . self::dur($s['median']) . '</b> (mediana)' : '') . '</p>';
+            }
+        } catch (Throwable $e) {
+            $week = '';
+        }
+        $next = DB::row("SELECT c.id FROM conversations c WHERE c.is_test = 0 AND $wait ORDER BY c.last_customer_at ASC LIMIT 1");
+        return '<div class="ibx-sum"><h2>Resumen de los chats</h2><div class="ibx-sum-k">' . $tiles . '</div>'
+            . '<p class="ibx-sum-ch muted">' . ($ch ? 'Abiertos por canal: ' . implode(' · ', $ch) : 'No hay chats abiertos.') . '</p>' . $week
+            . ($next ? '<p class="ibx-sum-go"><a class="btn btn-primary" href="' . self::h($u(array('v' => 'abiertos', 'id' => (int) $next['id']))) . '">Abrir el que más espera</a></p>' : '')
+            . '<p class="muted ibx-sum-hint">O elige un chat de la lista.</p></div>';
     }
 
     /** Acciones de la pestaña Roles (guardar permisos, crear y borrar roles). */
