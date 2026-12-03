@@ -78,6 +78,8 @@ class Settings
                 array('k' => 'followup_hours', 'label' => 'Horas sin respuesta del cliente', 'type' => 'number', 'def' => 20, 'min' => 1, 'max' => 23, 'help' => 'Recomendado 20, para que llegue antes de que se cierre la ventana de 24 h.'),
                 array('k' => 'followup_es', 'label' => 'Mensaje de seguimiento (ES)', 'type' => 'textarea', 'def' => '¿Podemos ayudarte en algo más? Responde a este mensaje si necesitas cualquier cosa.'),
                 array('k' => 'followup_en', 'label' => 'Mensaje de seguimiento (EN)', 'type' => 'textarea', 'def' => 'Can we help you with anything else? Just reply to this message if you need anything.'),
+            )),
+            array('group' => 'Transcripción', 'fields' => array(
                 array('k' => 'transcript_enabled', 'label' => 'Enviar la transcripciÃ³n al cliente al terminar', 'type' => 'bool', 'def' => 0,
                     'help' => 'Cuando el chat lleva un rato resuelto o cerrado, se envÃ­a la conversaciÃ³n al correo del cliente (si lo tenemos). Si se reabre y se vuelve a cerrar con mensajes nuevos, se envÃ­a otra vez. Necesita el correo del servidor configurado.'),
                 array('k' => 'transcript_minutes', 'label' => 'Minutos despuÃ©s de terminar', 'type' => 'number', 'def' => 30, 'min' => 1, 'max' => 1440, 'help' => 'Espera para no enviarla si el cliente vuelve a escribir enseguida.'),
