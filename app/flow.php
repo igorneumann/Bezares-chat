@@ -85,6 +85,37 @@ class Flow
         return $timer === 'all' || $timer === $channel || ($timer === 'social' && in_array($channel, array('whatsapp', 'facebook'), true));
     }
 
+    /** Texto con el que el robot pide el correo (Configuración → «Pide el correo» y la caja del diagrama). */
+    const ASK_EMAIL_ES = 'Encantados, {name}. Déjanos tu correo y, si no podemos atenderte ahora, te respondemos allí.';
+    const ASK_EMAIL_EN = 'Nice to meet you, {name}. Leave us your email and, if we cannot help you right now, we will reply there.';
+
+    /** Al actualizar: el texto antiguo que pedía el correo pasa al nuevo, en Configuración y en el diagrama (solo si no se había cambiado). */
+    public static function upgrade_email_text()
+    {
+        $old = array('es' => 'Encantados, {name}. ¿Cuál es tu correo electrónico?', 'en' => 'Nice to meet you, {name}. What is your email address?');
+        $new = array('es' => self::ASK_EMAIL_ES, 'en' => self::ASK_EMAIL_EN);
+        foreach ($old as $l => $t) {
+            if ((string) Settings::get('ask_email_' . $l) === $t) {
+                Settings::put('ask_email_' . $l, $new[$l]);
+            }
+        }
+        $d = self::data();
+        $changed = false;
+        foreach (array('live', 'draft') as $k) {
+            foreach (is_array($d[$k]) && !empty($d[$k]['nodes']) ? $d[$k]['nodes'] : array() as $i => $x) {
+                foreach ($old as $l => $t) {
+                    if (isset($x[$l]) && $x[$l] === $t) {
+                        $d[$k]['nodes'][$i][$l] = $new[$l];
+                        $changed = true;
+                    }
+                }
+            }
+        }
+        if ($changed) {
+            Settings::put('robot_flow', $d);
+        }
+    }
+
     /** Una sola vez, al actualizar: el aviso del límite de 24 h que solo era para WhatsApp pasa a valer también para Facebook. */
     public static function upgrade_window()
     {
