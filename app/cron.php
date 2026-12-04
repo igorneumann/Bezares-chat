@@ -24,19 +24,43 @@ class Cron
     {
         $now = now_ms();
 
-        // 0) El robot le ha preguntado algo (nombre, correo, una pregunta del diagrama…) y el cliente no contesta en 2 minutos:
-        //    se marca como resuelta. Si vuelve a escribir, Core::incoming la reabre y el robot sigue donde estaba.
+        // 0) El robot le ha preguntado algo (nombre, correo, una pregunta del diagrama…) y el cliente no contesta en 2 minutos.
+        //    Antes de cerrar, la AI contesta a lo que escribió (por ejemplo, el contacto de la subsidiaria de su país, que no
+        //    necesita su correo). Si la AI no contesta y había una consulta de verdad, queda abierta para una persona; si solo
+        //    saludó, se marca como resuelta. Si vuelve a escribir, Core::incoming la reabre.
         //    No se tocan los chats que tiene que contestar el equipo: con una persona, pasados a una persona o con el aviso de 23 h.
         $idle = DB::rows(
             "SELECT c.*, (SELECT MAX(m.created_at) FROM messages m WHERE m.conversation_id = c.id AND m.direction = 'bot' AND m.deleted = 0) AS last_bot
              FROM conversations c WHERE c.is_test = 0 AND c.status = 'open' AND c.onboarding <> 'done' AND c.onboarding <> ''
              AND c.accepted_by = 0 AND c.first_response_at = 0 AND c.last_agent_at = 0 AND c.window_notice_at = 0
-             AND c.updated_at > ? HAVING last_bot > c.last_customer_at AND last_bot < ? LIMIT 50",
+             AND c.updated_at > ? HAVING last_bot > c.last_customer_at AND last_bot < ? LIMIT 10", // pocos por vuelta: cada uno puede consultar a la AI
             array($now - 86400000, $now - self::IDLE_MS)
         );
+        $ai = Flow::live() && Flow::has_ai() && Assistant::enabled();
         foreach ($idle as $c) {
+            $first = trim((string) DB::val("SELECT body FROM messages WHERE conversation_id = ? AND direction = 'in' AND deleted = 0 ORDER BY id LIMIT 1", array($c['id'])));
             Core::note($c['id'], 'El cliente no ha contestado al robot en 2 minutos.');
-            Core::resolve($c, array('id' => 0, 'name' => 'El robot'), true);
+            $answer = null;
+            if ($ai && $first !== '') {
+                try {
+                    $answer = Assistant::reply($c, false);
+                } catch (Throwable $e) {
+                    log_error('AI (sin respuesta del cliente): ' . $e->getMessage());
+                }
+            }
+            if ($answer !== null && Core::bot_text($c['id'], $answer)) {
+                Core::note($c['id'], '🤖 Contestado por la AI con lo que escribió el cliente (no dio su correo).');
+                Core::update($c['id'], array('onboarding' => 'done', 'onboarding_tries' => 0)); // si vuelve a escribir, le atiende una persona
+                Core::resolve(Core::conv($c['id']), array('id' => 0, 'name' => 'La AI'), true);
+            } elseif ($first !== '' && !Flow::is_greeting($first)) {
+                if ($ai && Assistant::$reason !== '') {
+                    Core::note($c['id'], '🤖 La AI no ha contestado: ' . mb_substr(Assistant::$reason, 0, 400));
+                }
+                Core::update($c['id'], array('onboarding' => 'done', 'onboarding_tries' => 0)); // tiene una consulta: la atiende una persona
+                Core::note($c['id'], 'Tiene una consulta: queda abierta para una persona.');
+            } else {
+                Core::resolve($c, array('id' => 0, 'name' => 'El robot'), true);
+            }
         }
 
         // 1) El cliente escribió y nadie contestó en X minutos (solo en horario laboral).
