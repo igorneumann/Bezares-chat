@@ -94,6 +94,7 @@
         privacyUrl: /^https:\/\//i.test(cfg.privacyUrl || '') ? cfg.privacyUrl : '',
         maxUpload: cfg.maxUpload,
         resetMinutes: Math.max(0, parseInt(cfg.resetMinutes, 10) || 0),
+        botDelay: Math.max(0, Math.min(30, parseFloat(cfg.botDelay) || 0)),
         open: cfg.open,
         online: cfg.online,
         lang: lang
@@ -264,27 +265,61 @@
       if (isOpen) renderWelcome();
     }).catch(function () {});
   }
-  function addMessages(list) {
-    var added = false;
+  // Los mensajes del robot se retienen unos segundos (C.botDelay) con los puntitos de «escribiendo», como si contestara una
+  // persona. La espera cuenta desde el último mensaje del visitante (si el robot tardó más, sale al momento) y, si el robot
+  // manda varios seguidos, cada uno espera un poco más. Los antiguos (al recargar la página) salen al momento.
+  // Lo que llega detrás de un mensaje retenido espera su turno, salvo los del propio visitante.
+  var botDelay = (C.botDelay || 0) * 1000, queue = [], queueTimer = null, botTyping = false, teamTyping = null, lastInAt = 0, lastDue = 0, skew = 0, lastShownId = 0;
+  function serverNow() { return Date.now() - skew; }
+  function addMessages(list, now) {
+    if (now) skew = Date.now() - now; // diferencia entre el reloj del navegador y el del servidor
     list.forEach(function (m) {
       if (seen[m.id]) return;
       seen[m.id] = 1;
       lastId = Math.max(lastId, m.id);
-      var local = msgs.querySelector('.bzc-local');
-      if (local) local.remove();
-      msgs.appendChild(bubble(m));
-      added = true;
-      if (m.direction !== 'in' && m.id > lastSeenId && !isOpen) unread++;
+      m.due = 0;
+      if (m.direction === 'in') {
+        lastInAt = Math.max(lastInAt, m.created_at || 0);
+        if (queue.length) { showMessage(m); return; }
+      } else if (m.direction === 'bot' && botDelay > 0) {
+        m.due = Math.max(lastInAt + botDelay, lastDue + Math.min(botDelay, 2000));
+        lastDue = m.due;
+      }
+      queue.push(m);
+      flushQueue();
     });
-    if (added) {
-      msgs.scrollTop = msgs.scrollHeight;
-      if (isOpen) markSeen();
-      updateBadge();
-    }
+  }
+  function showMessage(m) {
+    lastShownId = Math.max(lastShownId, m.id);
+    var local = msgs.querySelector('.bzc-local');
+    if (local) local.remove();
+    msgs.appendChild(bubble(m));
+    if (m.direction !== 'in' && m.id > lastSeenId && !isOpen) unread++;
+    msgs.scrollTop = msgs.scrollHeight;
+    if (isOpen) markSeen();
+    updateBadge();
+  }
+  function flushQueue() {
+    clearTimeout(queueTimer);
+    while (queue.length && queue[0].due <= serverNow()) showMessage(queue.shift());
+    botTyping = queue.length > 0;
+    if (botTyping) queueTimer = setTimeout(flushQueue, Math.min(60000, queue[0].due - serverNow() + 20));
+    setTyping(teamTyping);
+  }
+  function clearQueue() {
+    clearTimeout(queueTimer);
+    queue = []; botTyping = false; lastInAt = 0; lastDue = 0; lastShownId = 0;
   }
   // Mensajes que el equipo ha editado o borrado: se sustituyen o se quitan de la ventana.
   function applyChanges(list) {
     list.forEach(function (m) {
+      // Aún retenido (el robot «escribiendo»): se cambia o se quita de la cola.
+      for (var i = 0; i < queue.length; i++) {
+        if (queue[i].id !== m.id) continue;
+        if (m.deleted) queue.splice(i, 1); else { m.due = queue[i].due; queue[i] = m; }
+        flushQueue();
+        return;
+      }
       var el = msgs.querySelector('.bzc-msg[data-id="' + Number(m.id) + '"]');
       if (!el || el.getAttribute('data-rev') === String(m.changed_at)) return; // ya aplicado
       if (m.deleted) {
@@ -301,6 +336,7 @@
   var typingEl = null, typingTimer = null;
   function setTyping(who) {
     clearTimeout(typingTimer);
+    if (!who && botTyping) who = { name: '' }; // el robot «escribiendo» (mensaje retenido)
     if (!who) {
       if (typingEl) typingEl.remove();
       typingEl = null;
@@ -327,7 +363,8 @@
     typedAt = on ? now : 0;
     api('POST', '/visitor/typing', { token: token, typing: on }).catch(function () {});
   }
-  function markSeen() { lastSeenId = lastId; store('bzc_last_seen', String(lastId)); unread = 0; updateBadge(); }
+  function markSeen() { lastSeenId = Math.max(lastSeenId, lastShownId); store('bzc_last_seen', String(lastSeenId)); // solo lo que ya se ve (no lo retenido)
+    unread = 0; updateBadge(); }
   function updateBadge() { badge.hidden = unread === 0; badge.textContent = unread > 9 ? '9+' : String(unread); }
   // Estado: texto de la cabecera y circulito del botón (verde = en horario y con alguien conectado; rojo = no).
   function updateSub() {
@@ -347,10 +384,11 @@
       .then(function (r) {
         businessOpen = r.open; teamOnline = r.online === undefined ? !!r.open : !!r.online; updateSub();
         if (r.exists === false) { resetConv(); return; } // el equipo borró la conversación
-        addMessages(r.messages || []);
+        addMessages(r.messages || [], r.now);
         applyChanges(r.changed || []);
         since = r.now || since;
-        setTyping(r.typing);
+        teamTyping = r.typing || null;
+        setTyping(teamTyping);
       })
       .catch(function () {})
       .then(schedule);
@@ -447,6 +485,7 @@
     store('bzc_has_conv', '0');
     store('bzc_last_seen', '0');
     lastId = 0; since = 0; seen = {}; unread = 0; lastSeenId = 0;
+    clearQueue(); teamTyping = null;
     setTyping(null);
     msgs.innerHTML = '';
     updateBadge();

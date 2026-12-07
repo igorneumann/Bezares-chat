@@ -169,6 +169,7 @@ class Api
             'color'     => $s['widget_color'],
             'maxUpload' => (int) $s['max_upload_mb'],
             'resetMinutes' => (int) $s['widget_reset_minutes'],
+            'botDelay'  => max(0, min(30, (int) $s['bot_delay'])),
             'open'      => Hours::is_open(),
             'online'    => Hours::is_open() && Auth::team_online(),
             'tz'        => tz()->getName(),
