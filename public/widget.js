@@ -549,7 +549,11 @@
     showEmojis(false);
     root.classList.add('bzc-busy');
     postWithPow('/visitor/messages', visitorFields({ text: text }))
-      .then(function () { input.value = ''; typedAt = 0; autosize(); afterSend(); })
+      .then(function () {
+        input.value = ''; typedAt = 0; autosize(); afterSend();
+        // Bezares Analytics (visitas.js): el chat cuenta como conversión de la visita (una vez por visita, lo filtra el servidor)
+        try { document.dispatchEvent(new CustomEvent('bza:conversion', { detail: { kind: 'chat' } })); } catch (e2) {}
+      })
       .catch(function (ex) { showErr(C.lang === 'es' && ex.message || T.error); }) // los errores del servidor están en español
       .then(function () { sending = false; root.classList.remove('bzc-busy'); });
   });
