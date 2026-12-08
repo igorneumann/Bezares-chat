@@ -381,14 +381,56 @@ class Api
             throw new ApiError('Firma no válida', 403);
         }
         $p = json_decode($raw, true);
-        if (is_array($p)) {
-            if ($channel === 'whatsapp') {
-                Channels::handle_whatsapp($p);
-            } else {
-                Channels::handle_facebook($p);
+        $err = null;
+        Core::$deferBot = true; // las respuestas del robot se envían con su espera, después de contestar a Meta
+        try {
+            if (is_array($p)) {
+                if ($channel === 'whatsapp') {
+                    Channels::handle_whatsapp($p);
+                } else {
+                    Channels::handle_facebook($p);
+                }
             }
+        } catch (Throwable $e) {
+            $err = $e;
+        }
+        Core::$deferBot = false;
+        if (Core::bot_pending()) {
+            if ($err) {
+                log_error('Webhook ' . $channel . ': ' . $err->getMessage() . ' @ ' . $err->getFile() . ':' . $err->getLine());
+            }
+            self::finish_response(array('ok' => true)); // Meta no espera (ni reintenta) mientras el robot «escribe»
+            Core::flush_bot();
+            exit;
+        }
+        if ($err) {
+            throw $err;
         }
         return array('ok' => true);
+    }
+
+    /** Contesta ya y cierra la conexión; el script sigue (para lo que no debe hacer esperar a quien llama). */
+    private static function finish_response($data)
+    {
+        ignore_user_abort(true);
+        @set_time_limit(180);
+        $body = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        while (ob_get_level() > 0) {
+            @ob_end_clean(); // sin búferes por medio: lo que se envía es justo $body
+        }
+        http_response_code(200);
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
+        header('Content-Length: ' . strlen($body));
+        header('Connection: close');
+        echo $body;
+        if (function_exists('fastcgi_finish_request')) {
+            fastcgi_finish_request();
+        } elseif (function_exists('litespeed_finish_request')) {
+            litespeed_finish_request();
+        } else {
+            flush();
+        }
     }
 
     /* ---------------------------------------------------------- agentes */

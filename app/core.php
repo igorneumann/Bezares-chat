@@ -154,7 +154,96 @@ class Core
             return false;
         }
         $id = self::insert_message($c['id'], 'bot', $text, array('lang' => $c['lang']));
+        if (self::defer_bot($c, $id, $text)) {
+            return true; // WhatsApp o Facebook: se envía con la espera del robot, al terminar el aviso de Meta (Core::flush_bot)
+        }
         return self::send_result($id, Channels::send($c, $text));
+    }
+
+    /**
+     * Espera del robot en WhatsApp y Facebook (ajuste bot_delay, como en el chat de la web): mientras se atiende un aviso de Meta
+     * (Api::webhook pone $deferBot), las respuestas del robot se guardan al momento (el estado del chat queda al día por si llega
+     * otro mensaje) y su envío se aplaza: primero se contesta a Meta y luego, con «escribiendo…» en el móvil del cliente, se espera
+     * hasta los segundos configurados desde el último mensaje del cliente; si el robot manda varios, cada uno espera un poco más.
+     */
+    public static $deferBot = false;
+    private static $botOutbox = array(); // [msg_id, conv_id, texto, cuándo enviarlo (ms)]
+    private static $botDue = array();    // conv_id => cuándo sale su último mensaje aplazado
+
+    private static function defer_bot($c, $id, $text)
+    {
+        $delay = max(0, min(30, (int) Settings::get('bot_delay'))) * 1000;
+        if (!self::$deferBot || !$delay || !Channels::is_meta($c) || !Channels::is_window_open($c)
+            || !(function_exists('fastcgi_finish_request') || function_exists('litespeed_finish_request'))) { // sin poder contestar antes a Meta, no se espera
+            return false;
+        }
+        $now = now_ms();
+        $prev = self::$botDue[$c['id']] ?? 0;
+        $due = max((int) $c['last_customer_at'] + $delay, $prev ? $prev + min($delay, 2000) : 0);
+        if ($due <= $now && !$prev) {
+            return false; // el robot ya ha tardado más que la espera: sale al momento
+        }
+        self::$botDue[$c['id']] = $due = max($due, $now);
+        self::$botOutbox[] = array($id, (int) $c['id'], $text, $due);
+        return true;
+    }
+
+    /** ¿Quedan respuestas del robot por enviar a WhatsApp o Facebook? */
+    public static function bot_pending()
+    {
+        return self::$botOutbox !== array();
+    }
+
+    /** Envía las respuestas aplazadas, cada una a su hora y con «escribiendo…» mientras tanto. Ya se ha contestado a Meta. */
+    public static function flush_bot()
+    {
+        self::$deferBot = false;
+        $box = self::$botOutbox;
+        self::$botOutbox = self::$botDue = array();
+        // Por hora de envío (las de cada chat ya van en orden); a igual hora, en el orden en que se guardaron.
+        $order = array_keys($box);
+        usort($order, function ($a, $b) use ($box) { return array($box[$a][3], $a) <=> array($box[$b][3], $b); });
+        foreach ($order as $k) {
+            list($id, $cid, $text, $due) = $box[$k];
+            $c = null;
+            try {
+                $c = self::conv($cid);
+                $m = DB::row('SELECT deleted, created_at FROM messages WHERE id = ?', array($id));
+                if (!$c || !$m || (int) $m['deleted']) {
+                    continue; // chat o mensaje borrado mientras tanto
+                }
+                // «Escribiendo…» dura unos 20 s en Messenger y 25 s en WhatsApp: se renueva en esperas largas.
+                while (($wait = $due - now_ms()) > 0) {
+                    Channels::typing($c);
+                    $wait = $due - now_ms(); // sin contar lo que ha tardado el aviso
+                    if ($wait > 0) {
+                        usleep((int) min($wait, 18000) * 1000);
+                    }
+                }
+                $c = self::conv($cid);
+                if (!$c) {
+                    continue;
+                }
+                if ((int) $c['last_agent_at'] > (int) $m['created_at']) {
+                    // Mientras el robot «escribía», ya le ha contestado una persona: no se le manda un mensaje atrasado.
+                    DB::update('messages', array('send_status' => 'error', 'send_error' => 'No enviado: le contestó antes una persona'), array('id' => $id));
+                    continue;
+                }
+                $r = Channels::send($c, $text);
+            } catch (Throwable $e) {
+                log_error('Respuesta del robot aplazada: ' . $e->getMessage());
+                $r = array('ok' => false, 'error' => 'Error al enviar');
+            }
+            try {
+                if (!self::send_result($id, $r) && $c && !(int) $c['accepted_by']) {
+                    // No se ha entregado (antes se veía al momento): que lo mire una persona, aunque la AI lo diera por resuelto.
+                    self::update($cid, array('status' => 'open', 'accepted_at' => 0, 'accepted_by' => 0));
+                    self::note($cid, 'No se ha podido entregar la respuesta del robot: ' . mb_substr((string) $r['error'], 0, 200) . '. Queda para una persona.');
+                }
+            } catch (Throwable $e) {
+                log_error('Respuesta del robot aplazada: ' . $e->getMessage());
+            }
+        }
     }
 
     /**

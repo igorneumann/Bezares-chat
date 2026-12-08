@@ -134,6 +134,32 @@ class Channels
         return self::result($r, $r['json']['messages'][0]['id'] ?? '');
     }
 
+    /**
+     * «Escribiendo…» en el móvil del cliente mientras el robot espera para contestar (Core::flush_bot). En WhatsApp va con el
+     * último mensaje del cliente (lo marca como leído) y dura hasta la respuesta o 25 s; en Messenger, hasta la respuesta o 20 s.
+     * Si falla no pasa nada: la respuesta sale igual.
+     */
+    public static function typing($conv)
+    {
+        try {
+            if ($conv['channel'] === 'whatsapp' && Settings::get('wa_enabled')) {
+                $mid = (string) DB::val("SELECT ext_id FROM messages WHERE conversation_id = ? AND direction = 'in' AND ext_id LIKE 'wamid.%' ORDER BY id DESC LIMIT 1", array($conv['id']));
+                if ($mid !== '') {
+                    Http::json('POST', self::graph(rawurlencode(Settings::get('wa_phone_id')) . '/messages'), array(
+                        'messaging_product' => 'whatsapp',
+                        'status'            => 'read',
+                        'message_id'        => $mid,
+                        'typing_indicator'  => array('type' => 'text'),
+                    ), array('Authorization' => 'Bearer ' . Settings::get('wa_token')), 8);
+                }
+            } elseif ($conv['channel'] === 'facebook' && Settings::get('fb_enabled')) {
+                Http::json('POST', self::graph('me/messages'), array('recipient' => array('id' => $conv['external_id']), 'sender_action' => 'typing_on'), self::fb_auth(), 8);
+            }
+        } catch (Throwable $e) {
+            // sin «escribiendo»
+        }
+    }
+
     /** Último número que recibió un mensaje de WhatsApp: ['id', 'phone', 'waba', 't'] o null. */
     public static function wa_seen()
     {
