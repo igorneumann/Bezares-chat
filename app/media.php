@@ -354,9 +354,18 @@ class Media
         return array('url' => $rel, 'type' => $type, 'name' => mb_substr($name, 0, 150));
     }
 
-    /** Archivo subido por formulario: el tamaño se comprueba ANTES de leerlo y nunca se carga entero en memoria. */
-    public static function store_upload($f)
+    /** Chat de la web: los visitantes solo pueden enviar fotos y documentos, de hasta 2 MB. */
+    const WEB_MAX_MB = 2;
+    const WEB_TYPES = array('image', 'file');
+
+    /**
+     * Archivo subido por formulario: el tamaño se comprueba ANTES de leerlo y nunca se carga entero en memoria.
+     * $maxMb y $types limitan más (chat de la web); sin ellos, el tamaño del ajuste max_upload_mb y cualquier tipo admitido.
+     */
+    public static function store_upload($f, $maxMb = null, array $types = null)
     {
+        $max = $maxMb ? min((int) $maxMb * 1048576, self::max_bytes()) : self::max_bytes();
+        $maxLabel = (int) round($max / 1048576);
         if (!$f || !isset($f['tmp_name'], $f['error'])) {
             throw new ApiError('No se recibió ningún archivo');
         }
@@ -366,8 +375,8 @@ class Media
         if ((int) $f['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name'])) {
             throw new ApiError('Error al subir el archivo');
         }
-        if ((int) $f['size'] > self::max_bytes() || (int) filesize($f['tmp_name']) > self::max_bytes()) {
-            throw new ApiError('Archivo demasiado grande (máximo ' . (int) Settings::get('max_upload_mb') . ' MB)');
+        if ((int) $f['size'] > $max || (int) filesize($f['tmp_name']) > $max) {
+            throw new ApiError('Archivo demasiado grande (máximo ' . $maxLabel . ' MB)');
         }
         $ext = strtolower(pathinfo((string) $f['name'], PATHINFO_EXTENSION));
         if (!self::type_for_ext($ext)) {
@@ -375,6 +384,9 @@ class Media
         }
         if (!$ext) {
             throw new ApiError('Tipo de archivo no permitido');
+        }
+        if ($types !== null && !in_array(self::type_for_ext($ext), $types, true)) {
+            throw new ApiError('Solo se pueden enviar fotos y documentos');
         }
         return self::store_file($f['tmp_name'], $ext, (string) $f['name'], true);
     }

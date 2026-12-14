@@ -23,35 +23,35 @@
   if (devices.indexOf(deviceType()) === -1) return;
 
   var UI = {
-    es: { emoji: 'Emojis', recent: 'Recientes', placeholder: 'Escribe un mensaje…', send: 'Enviar', attach: 'Adjuntar imagen, audio, vídeo o documento', record: 'Grabar audio', stop: 'Detener y enviar',
+    es: { emoji: 'Emojis', recent: 'Recientes', placeholder: 'Escribe un mensaje…', send: 'Enviar', attach: 'Adjuntar foto o documento (máx. 2 MB)', record: 'Grabar audio', stop: 'Detener y enviar',
       online: 'Normalmente respondemos en pocos minutos', offline: 'Fuera de horario: te responderemos por correo', away: 'Ahora no hay nadie conectado: te responderemos lo antes posible',
       awayHint: 'Ahora mismo no hay nadie conectado. Déjanos tu consulta y te responderemos lo antes posible.', stOn: 'en línea', stOff: 'desconectado',
-      edited: 'editado', typing: ' está escribiendo', agent: 'Un agente', error: 'No se pudo enviar. Inténtalo de nuevo.', tooBig: 'El archivo es demasiado grande', close: 'Cerrar', open: 'Abrir chat',
+      edited: 'editado', typing: ' está escribiendo', agent: 'Un agente', error: 'No se pudo enviar. Inténtalo de nuevo.', tooBig: 'El archivo es demasiado grande (máximo 2 MB)', badType: 'Solo se pueden enviar fotos y documentos', close: 'Cerrar', open: 'Abrir chat',
       words: 'Cuéntanos tu consulta con palabras, no solo con emojis.', hint: 'Escríbenos tu consulta y te atenderemos enseguida.', closedHint: 'Ahora mismo estamos fuera de horario. Tu consulta se contestará por correo electrónico.', tzOf: ' (hora de %s)' },
-    en: { emoji: 'Emojis', recent: 'Recent', placeholder: 'Type a message…', send: 'Send', attach: 'Attach image, audio, video or document', record: 'Record audio', stop: 'Stop and send',
+    en: { emoji: 'Emojis', recent: 'Recent', placeholder: 'Type a message…', send: 'Send', attach: 'Attach a photo or document (max. 2 MB)', record: 'Record audio', stop: 'Stop and send',
       online: 'We usually reply in a few minutes', offline: 'Outside business hours: we will reply by email', away: 'Nobody is online right now: we will reply as soon as possible',
       awayHint: 'Nobody is online right now. Leave us your question and we will reply as soon as possible.', stOn: 'online', stOff: 'offline',
-      edited: 'edited', typing: ' is typing', agent: 'An agent', error: 'Could not send. Please try again.', tooBig: 'The file is too large', close: 'Close', open: 'Open chat',
+      edited: 'edited', typing: ' is typing', agent: 'An agent', error: 'Could not send. Please try again.', tooBig: 'The file is too large (max. 2 MB)', badType: 'Only photos and documents can be sent', close: 'Close', open: 'Open chat',
       words: 'Please tell us your question in words, not only with emojis.', hint: 'Write us your question and we will help you right away.', closedHint: 'We are outside business hours. Your question will be answered by email.', tzOf: ' (%s time)' },
-    fr: { emoji: 'Émojis', recent: 'Récents', placeholder: 'Écrivez un message…', send: 'Envoyer', attach: 'Joindre une image, un audio, une vidéo ou un document', record: 'Enregistrer un audio', stop: 'Arrêter et envoyer',
+    fr: { emoji: 'Émojis', recent: 'Récents', placeholder: 'Écrivez un message…', send: 'Envoyer', attach: 'Joindre une photo ou un document (2 Mo max.)', record: 'Enregistrer un audio', stop: 'Arrêter et envoyer',
       online: 'Nous répondons généralement en quelques minutes', offline: 'Hors horaires : nous vous répondrons par e-mail', away: 'Personne n’est connecté pour le moment : nous vous répondrons dès que possible',
       awayHint: 'Personne n’est connecté pour le moment. Laissez-nous votre question et nous vous répondrons dès que possible.', stOn: 'en ligne', stOff: 'hors ligne',
-      edited: 'modifié', typing: ' est en train d’écrire', agent: 'Un conseiller', error: 'Envoi impossible. Veuillez réessayer.', tooBig: 'Le fichier est trop volumineux', close: 'Fermer', open: 'Ouvrir le chat',
+      edited: 'modifié', typing: ' est en train d’écrire', agent: 'Un conseiller', error: 'Envoi impossible. Veuillez réessayer.', tooBig: 'Le fichier est trop volumineux (2 Mo max.)', badType: 'Seuls les photos et les documents peuvent être envoyés', close: 'Fermer', open: 'Ouvrir le chat',
       words: 'Décrivez votre question avec des mots, pas seulement avec des émojis.', hint: 'Écrivez-nous votre question et nous vous aiderons tout de suite.', closedHint: 'Nous sommes en dehors de nos horaires. Nous répondrons à votre question par e-mail.', tzOf: ' (heure de %s)' },
-    de: { emoji: 'Emojis', recent: 'Zuletzt verwendet', placeholder: 'Nachricht schreiben…', send: 'Senden', attach: 'Bild, Audio, Video oder Dokument anhängen', record: 'Audio aufnehmen', stop: 'Beenden und senden',
+    de: { emoji: 'Emojis', recent: 'Zuletzt verwendet', placeholder: 'Nachricht schreiben…', send: 'Senden', attach: 'Foto oder Dokument anhängen (max. 2 MB)', record: 'Audio aufnehmen', stop: 'Beenden und senden',
       online: 'Wir antworten in der Regel in wenigen Minuten', offline: 'Außerhalb der Geschäftszeiten: Wir antworten per E-Mail', away: 'Derzeit ist niemand online: Wir antworten so bald wie möglich',
       awayHint: 'Derzeit ist niemand online. Schreiben Sie uns Ihre Frage, wir antworten so bald wie möglich.', stOn: 'online', stOff: 'offline',
-      edited: 'bearbeitet', typing: ' schreibt', agent: 'Ein Mitarbeiter', error: 'Senden nicht möglich. Bitte versuchen Sie es erneut.', tooBig: 'Die Datei ist zu groß', close: 'Schließen', open: 'Chat öffnen',
+      edited: 'bearbeitet', typing: ' schreibt', agent: 'Ein Mitarbeiter', error: 'Senden nicht möglich. Bitte versuchen Sie es erneut.', tooBig: 'Die Datei ist zu groß (max. 2 MB)', badType: 'Es können nur Fotos und Dokumente gesendet werden', close: 'Schließen', open: 'Chat öffnen',
       words: 'Bitte beschreiben Sie Ihr Anliegen mit Worten, nicht nur mit Emojis.', hint: 'Schreiben Sie uns Ihre Frage, wir helfen Ihnen gleich weiter.', closedHint: 'Wir sind gerade außerhalb der Geschäftszeiten. Ihre Frage wird per E-Mail beantwortet.', tzOf: ' (Ortszeit %s)' },
-    pt: { emoji: 'Emojis', recent: 'Recentes', placeholder: 'Escreva uma mensagem…', send: 'Enviar', attach: 'Anexar imagem, áudio, vídeo ou documento', record: 'Gravar áudio', stop: 'Parar e enviar',
+    pt: { emoji: 'Emojis', recent: 'Recentes', placeholder: 'Escreva uma mensagem…', send: 'Enviar', attach: 'Anexar foto ou documento (máx. 2 MB)', record: 'Gravar áudio', stop: 'Parar e enviar',
       online: 'Normalmente respondemos em poucos minutos', offline: 'Fora do horário: responderemos por e-mail', away: 'Ninguém está online neste momento: responderemos assim que possível',
       awayHint: 'Ninguém está online neste momento. Deixe-nos a sua questão e responderemos assim que possível.', stOn: 'online', stOff: 'offline',
-      edited: 'editado', typing: ' está a escrever', agent: 'Um agente', error: 'Não foi possível enviar. Tente novamente.', tooBig: 'O ficheiro é demasiado grande', close: 'Fechar', open: 'Abrir chat',
+      edited: 'editado', typing: ' está a escrever', agent: 'Um agente', error: 'Não foi possível enviar. Tente novamente.', tooBig: 'O ficheiro é demasiado grande (máximo 2 MB)', badType: 'Só é possível enviar fotos e documentos', close: 'Fechar', open: 'Abrir chat',
       words: 'Conte-nos a sua dúvida com palavras, não apenas com emojis.', hint: 'Escreva-nos a sua questão e ajudá-lo-emos de imediato.', closedHint: 'Estamos fora do horário de atendimento. A sua questão será respondida por e-mail.', tzOf: ' (hora de %s)' },
-    it: { emoji: 'Emoji', recent: 'Recenti', placeholder: 'Scrivi un messaggio…', send: 'Invia', attach: 'Allega immagine, audio, video o documento', record: 'Registra audio', stop: 'Ferma e invia',
+    it: { emoji: 'Emoji', recent: 'Recenti', placeholder: 'Scrivi un messaggio…', send: 'Invia', attach: 'Allega una foto o un documento (max 2 MB)', record: 'Registra audio', stop: 'Ferma e invia',
       online: 'Di solito rispondiamo in pochi minuti', offline: 'Fuori orario: risponderemo via e-mail', away: 'Al momento nessuno è online: risponderemo appena possibile',
       awayHint: 'Al momento nessuno è online. Lasciaci la tua domanda e risponderemo appena possibile.', stOn: 'online', stOff: 'offline',
-      edited: 'modificato', typing: ' sta scrivendo', agent: 'Un operatore', error: 'Invio non riuscito. Riprova.', tooBig: 'Il file è troppo grande', close: 'Chiudi', open: 'Apri chat',
+      edited: 'modificato', typing: ' sta scrivendo', agent: 'Un operatore', error: 'Invio non riuscito. Riprova.', tooBig: 'Il file è troppo grande (max 2 MB)', badType: 'Si possono inviare solo foto e documenti', close: 'Chiudi', open: 'Apri chat',
       words: 'Descrivici la tua richiesta a parole, non solo con le emoji.', hint: 'Scrivici la tua domanda e ti aiuteremo subito.', closedHint: 'Siamo fuori orario. Risponderemo alla tua domanda via e-mail.', tzOf: ' (ora di %s)' }
   };
 
@@ -174,11 +174,10 @@
       '<div class="bzc-emojis" role="group" aria-label="' + esc(T.emoji) + '" hidden></div>' +
       '<form class="bzc-form">' +
         '<button type="button" class="bzc-ico bzc-att" title="' + esc(T.attach) + '" aria-label="' + esc(T.attach) + '">' + svgClip() + '</button>' +
-        '<input type="file" class="bzc-file" accept="image/*,audio/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.odp,.rtf,.txt,.csv" hidden>' +
+        '<input type="file" class="bzc-file" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.odp,.rtf,.txt,.csv" hidden>' +
         '<button type="button" class="bzc-ico bzc-emo" title="' + esc(T.emoji) + '" aria-label="' + esc(T.emoji) + '" aria-expanded="false">' + svgEmoji() + '</button>' +
         '<textarea class="bzc-input" rows="1" placeholder="' + esc(T.placeholder) + '" maxlength="4000"></textarea>' +
         '<input type="text" class="bzc-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">' + // trampa para bots: una persona no la ve ni la rellena
-        '<button type="button" class="bzc-ico bzc-mic" title="' + esc(T.record) + '" aria-label="' + esc(T.record) + '">' + svgMic() + '</button>' +
         '<button type="submit" class="bzc-ico bzc-send" title="' + esc(T.send) + '" aria-label="' + esc(T.send) + '">' + svgSend() + '</button>' +
       '</form>' +
     '</div>' +
@@ -196,7 +195,7 @@
   })();
   var panel = $('.bzc-panel'), msgs = $('.bzc-msgs'), input = $('.bzc-input'), form = $('.bzc-form'),
       fab = $('.bzc-fab'), badge = $('.bzc-badge'), fileIn = $('.bzc-file'), err = $('.bzc-err'),
-      sub = $('.bzc-sub'), mic = $('.bzc-mic'), emoBtn = $('.bzc-emo'), emoBox = $('.bzc-emojis');
+      sub = $('.bzc-sub'), emoBtn = $('.bzc-emo'), emoBox = $('.bzc-emojis');
 
   /* ---------- Utilidades ---------- */
   function esc(s) {
@@ -564,8 +563,12 @@
   input.addEventListener('input', autosize);
   input.addEventListener('input', sendTyping);
 
+  var DOCS = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'odt', 'ods', 'odp', 'rtf', 'txt', 'csv'];
   function upload(blob, name) {
-    if (blob.size > (C.maxUpload || 16) * 1048576) { showErr(T.tooBig); return; }
+    // Chat de la web: solo fotos y documentos, de hasta C.maxUpload MB (2). El servidor lo comprueba también.
+    var ext = String(name || '').split('.').pop().toLowerCase();
+    if (!/^image\//.test(blob.type || '') && DOCS.indexOf(ext) < 0) { showErr(T.badType); return; }
+    if (blob.size > (C.maxUpload || 2) * 1048576) { showErr(T.tooBig); return; }
     root.classList.add('bzc-busy');
     postWithPow('/visitor/upload', visitorFields(), blob, name)
       .then(afterSend)
@@ -620,30 +623,6 @@
     if (e.key === 'Escape' && !emoBox.hidden) { e.stopPropagation(); showEmojis(false); emoBtn.focus(); }
   });
 
-  /* ---------- Grabación de audio ---------- */
-  var rec = null, chunks = [];
-  if (!window.MediaRecorder || !navigator.mediaDevices) mic.hidden = true;
-  mic.addEventListener('click', function () {
-    if (rec && rec.state === 'recording') { rec.stop(); return; }
-    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
-      var type = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : (MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : '');
-      rec = type ? new MediaRecorder(stream, { mimeType: type }) : new MediaRecorder(stream);
-      chunks = [];
-      rec.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
-      rec.onstop = function () {
-        stream.getTracks().forEach(function (t) { t.stop(); });
-        root.classList.remove('bzc-recording');
-        mic.title = T.record;
-        var mime = rec.mimeType || type || 'audio/webm';
-        var blob = new Blob(chunks, { type: mime });
-        if (blob.size > 0) upload(blob, /mp4/.test(mime) ? 'audio.m4a' : 'audio.weba');
-      };
-      rec.start();
-      root.classList.add('bzc-recording');
-      mic.title = T.stop;
-    }).catch(function () { showErr(T.error); });
-  });
-
   /* ---------- Iconos ---------- */
   // Icono de Bezares Chat: burbuja con el anagrama BZ recortado (toma el color del texto: blanco sobre el botón).
   var bzN; // sin valor inicial: svgBz se usa antes de llegar a esta línea
@@ -662,7 +641,6 @@
   function svgSend() { return '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>'; }
   function svgClip() { return '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M16.5 6.5v10a4.5 4.5 0 0 1-9 0V5a3 3 0 0 1 6 0v10.5a1.5 1.5 0 0 1-3 0V6.5H9v9a3 3 0 0 0 6 0V5a4.5 4.5 0 0 0-9 0v11.5a6 6 0 0 0 12 0v-10z"/></svg>'; }
   function svgEmoji() { return '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zM8.5 11a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm7 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM12 17.5c2.3 0 4.3-1.4 5.1-3.5H6.9c.8 2.1 2.8 3.5 5.1 3.5z"/></svg>'; }
-  function svgMic() { return '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg>'; }
 
   /* ---------- Inicio ---------- */
   updateSub();

@@ -167,7 +167,7 @@ class Api
         )) : array();
         return $extra + array(
             'color'     => $s['widget_color'],
-            'maxUpload' => (int) $s['max_upload_mb'],
+            'maxUpload' => min(Media::WEB_MAX_MB, max(1, (int) $s['max_upload_mb'])), // los visitantes: solo fotos y documentos
             'resetMinutes' => (int) $s['widget_reset_minutes'],
             'botDelay'  => max(0, min(30, (int) $s['bot_delay'])),
             'open'      => Hours::is_open(),
@@ -347,7 +347,7 @@ class Api
             if (!rate_limit('up', 10, 300)) {
                 throw new ApiError('Demasiados archivos, espera unos minutos', 429);
             }
-            $media = Media::store_upload($_FILES['file']);
+            $media = Media::store_upload($_FILES['file'], Media::WEB_MAX_MB, Media::WEB_TYPES); // solo fotos y documentos, hasta 2 MB
         }
         $page = (string) self::param('page');
         $id = Core::incoming('web', $token, array(
