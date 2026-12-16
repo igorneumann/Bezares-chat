@@ -36,7 +36,6 @@ require __DIR__ . '/mail.php';
 require __DIR__ . '/geo.php';
 require __DIR__ . '/roles.php';
 require __DIR__ . '/signup.php';
-require __DIR__ . '/robot.php';
 require __DIR__ . '/assistant.php';
 require __DIR__ . '/flow.php';
 require __DIR__ . '/metacheck.php';

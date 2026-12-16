@@ -36,7 +36,7 @@ class Cron
              AND c.updated_at > ? HAVING last_bot > c.last_customer_at AND last_bot < ? LIMIT 10", // pocos por vuelta: cada uno puede consultar a la AI
             array($now - 86400000, $now - self::IDLE_MS)
         );
-        $ai = Flow::live() && Flow::has_ai() && Assistant::enabled();
+        $ai = Flow::has_ai() && Assistant::enabled();
         foreach ($idle as $c) {
             $first = trim((string) DB::val("SELECT body FROM messages WHERE conversation_id = ? AND direction = 'in' AND deleted = 0 ORDER BY id LIMIT 1", array($c['id'])));
             Core::note($c['id'], 'El cliente no ha contestado al robot en 2 minutos.');
@@ -67,7 +67,7 @@ class Cron
         if (Settings::get('reminder_enabled') && Hours::is_open($now)) {
             $rows = DB::rows(
                 "SELECT id, onboarding FROM conversations WHERE is_test = 0 AND status = 'open'
-                 AND (onboarding = 'done' OR onboarding LIKE 'q%' OR onboarding LIKE 'f%' OR (onboarding = 'email' AND onboarding_tries >= 2))
+                 AND (onboarding = 'done' OR onboarding LIKE 'f%' OR onboarding = 'email')
                  AND last_customer_at > last_agent_at AND last_customer_at < ? AND last_customer_at > ?
                  AND reminder_sent_at < last_customer_at LIMIT 50",
                 array($now - max(1, (int) Settings::get('reminder_minutes')) * 60000, $now - Channels::WINDOW_MS)
@@ -82,7 +82,7 @@ class Cron
 
         // Sin respuesta a las X h (23 por defecto) en WhatsApp y Facebook: se avisa de que se contestará por correo (quedan 60 min de margen).
         // Si el diagrama publicado tiene ese aviso para un canal, lo hace él.
-        $chans = Flow::live() ? array_values(array_filter(array('whatsapp', 'facebook'), function ($ch) { return !Flow::handles_window(null, $ch); })) : array('whatsapp', 'facebook');
+        $chans = array_values(array_filter(array('whatsapp', 'facebook'), function ($ch) { return !Flow::handles_window(null, $ch); }));
         if (Settings::get('window_notice_enabled') && $chans) {
             $rows = DB::col(
                 "SELECT id FROM conversations WHERE is_test = 0 AND status = 'open' AND channel IN ('" . implode("', '", $chans) . "')
@@ -97,7 +97,6 @@ class Cron
 
         Core::send_transcripts($now); // transcripción al cliente cuando el chat ha terminado (si está activada)
         Flow::cron($now); // cajas de tiempo del diagrama publicado
-        Robot::cron($now); // mensajes por tiempo añadidos en el robot anterior
 
         // 2) El agente contestó y el cliente no responde en X horas (dentro de la ventana de 24 h de Meta).
         if (Settings::get('followup_enabled')) {

@@ -8,9 +8,10 @@
   if (!form) return;
 
   var W = 190, NS = 'http://www.w3.org/2000/svg';
-  var store = form.elements.graph, G = JSON.parse(store.value), saved = store.value;
+  var send = document.getElementById('flow-form'), store = send.elements.graph, // el formulario va suelto: en el panel está también el de los ajustes
+     G = JSON.parse(store.value), saved = store.value;
   var wrap = form.querySelector('.fl-canvas'), size = form.querySelector('.fl-size'), world = form.querySelector('.fl-world'), svg = form.querySelector('.fl-lines');
-  var edit = form.querySelector('.fl-edit'), sim = form.querySelector('.fl-sim'), status = form.querySelector('.fl-status');
+  var edit = form.querySelector('.fl-edit'), set = form.querySelector('.fl-set'), sim = form.querySelector('.fl-sim'), status = form.querySelector('.fl-status');
   var sel = null, selLine = null, zoom = 1, drag = null, saving = false, hist = [], cur = '';
   var D = form.dataset;
 
@@ -386,7 +387,7 @@
   document.addEventListener('keydown', function (e) {
     var typing = /INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
     if (e.key === 'Escape') { closeMenu(); return; }
-    if (typing) return;
+    if (typing || set.contains(e.target)) return;
     if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); undo(); }
     if (e.key === 'Delete' && selLine) { unlink(selLine); after(); } else if (e.key === 'Delete' && sel) remove(node(sel));
   });
@@ -724,14 +725,22 @@
   /* ---------- barra ---------- */
   function showTab(t) {
     edit.hidden = t !== 'edit';
+    set.hidden = t !== 'set';
     sim.hidden = t !== 'sim';
-    form.querySelector('[data-a="test"]').classList.toggle('on', t === 'sim');
+    form.querySelectorAll('[data-tab]').forEach(function (b) {
+      b.classList.toggle('on', b.dataset.tab === t);
+      b.setAttribute('aria-selected', b.dataset.tab === t ? 'true' : 'false');
+    });
     if (t !== 'sim') mark(0);
   }
   function setZoom(z) { zoom = Math.max(0.5, Math.min(1.2, Math.round(z * 10) / 10)); world.style.transform = 'scale(' + zoom + ')'; lines(); }
   form.addEventListener('click', function (e) {
     var b = e.target.closest('button');
     if (!b) return;
+    if (b.dataset.tab) {
+      if (b.dataset.tab === 'sim' && sim.hidden) { showTab('sim'); simReset(); sim.querySelector('.fl-in').focus(); } else showTab(b.dataset.tab);
+      return;
+    }
     if (b.dataset.go) { var t = node(b.dataset.go); choose(t.id); draw(); panel(); reveal(t); return; }
     if (b.dataset.add) {
       var n = create(b.dataset.add, (wrap.scrollLeft + wrap.clientWidth / 2) / zoom - W / 2, (wrap.scrollTop + wrap.clientHeight / 3) / zoom);
@@ -743,12 +752,11 @@
       case 'arrange': arrange(); after(); wrap.scrollTo(0, 0); break;
       case 'zin': setZoom(zoom + 0.1); break;
       case 'zout': setZoom(zoom - 0.1); break;
-      case 'test': if (sim.hidden) { showTab('sim'); simReset(); sim.querySelector('.fl-in').focus(); } else showTab('edit'); break;
     }
   });
   // Intro en un campo no debe enviar el formulario.
-  form.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.preventDefault(); });
-  form.addEventListener('submit', function (e) {
+  form.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.tagName === 'INPUT' && !set.contains(e.target)) e.preventDefault(); });
+  send.addEventListener('submit', function (e) {
     clearTimeout(later);
     commit();
     var a = e.submitter && e.submitter.value;
@@ -770,6 +778,7 @@
   saved = cur;
   store.value = cur;
   panel();
+  showTab(D.tab);
   // Todo el ancho a la vista al abrir.
   var mx = G.nodes.reduce(function (m, n) { return Math.max(m, n.x + W); }, 0);
   if (wrap.clientWidth > 100 && mx + 30 > wrap.clientWidth) setZoom(Math.max(0.7, wrap.clientWidth / (mx + 30)));

@@ -406,7 +406,7 @@ td.actions{text-align:right;white-space:nowrap}
 .fl-bar .btn:disabled{opacity:.45;cursor:default}
 .fl-sep{width:1px;height:22px;background:var(--line);margin:0 4px}
 .fl-warn{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.fl-warn[hidden],.fl-edit[hidden],.fl-sim[hidden]{display:none}
+.fl-warn[hidden],.fl-edit[hidden],.fl-sim[hidden],.fl-set[hidden]{display:none}
 .fl-w{border:0;border-radius:8px;background:var(--warn-l);color:#7a4100;font:inherit;font-size:calc(13px*var(--fs));padding:4px 10px;cursor:pointer;text-align:left}
 .fl-soft{background:#eef1f5;color:var(--muted)}
 .fl-grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px;align-items:stretch}
@@ -445,7 +445,10 @@ td.actions{text-align:right;white-space:nowrap}
 .fl-n i.fl-no{position:absolute;right:-9px;top:50%;margin-top:-8px;background:#d08a2a;box-shadow:0 0 0 1.5px #d08a2a}
 .fl-n i.fl-opt{background:#fff}
 .fl-menu{position:absolute;display:flex;flex-direction:column;gap:4px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:6px;z-index:5}
-.fl-side{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px;overflow-y:auto;height:max(460px,calc(100vh - 330px))}
+.fl-side{background:#fff;border:1px solid var(--line);border-radius:var(--r);display:flex;flex-direction:column;overflow:hidden;height:max(460px,calc(100vh - 330px))}
+.fl-edit,.fl-set,.fl-sim{flex:1;min-height:0;overflow-y:auto;padding:18px}
+.fl-tabs{flex:none;flex-wrap:nowrap;margin:10px 10px 0}
+.fl-tabs .btn{flex:1;padding:7px 8px;font-size:calc(14px*var(--fs));white-space:nowrap}
 .fl-side h2{margin-bottom:8px}
 .fl-f{display:block;margin-bottom:14px}
 .fl-f small:empty{display:none}
@@ -455,7 +458,7 @@ td.actions{text-align:right;white-space:nowrap}
 .fl-more{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:14px 0}
 .fl-more summary{cursor:pointer;font-weight:600;font-size:calc(14px*var(--fs))}
 .fl-more[open] summary{margin-bottom:12px}
-.fl-sim{height:100%;display:flex;flex-direction:column}
+.fl-sim{display:flex;flex-direction:column}
 .fl-sim .grid2{gap:0 10px}.fl-sim .field{margin-bottom:10px}
 .fl-log{flex:1;min-height:160px;overflow-y:auto;background:#f3f5f9;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
 .fl-b{max-width:88%;padding:7px 10px;border-radius:10px;font-size:calc(14px*var(--fs));white-space:pre-wrap;overflow-wrap:anywhere}
@@ -465,56 +468,22 @@ td.actions{text-align:right;white-space:nowrap}
 .fl-send{display:flex;gap:6px}
 .fl-send .btn{flex:none}
 @media (max-width:1100px){.fl-grid{grid-template-columns:1fr}.fl-side{height:auto;max-height:none}.fl-log{min-height:260px;max-height:420px}}
-/* Robot: diagrama de flujo y editor */
-.rb{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(340px,1fr);gap:18px;align-items:start}
-.rb>.card{margin:0}
-.rb-flow{display:flex;flex-direction:column}
-.rb-n{display:block;width:100%;padding:10px 12px;border:1.5px solid var(--brand-t);border-radius:10px;background:var(--brand-l);color:var(--text);font:inherit;font-size:calc(14px*var(--fs));line-height:1.3;text-align:center}
-button.rb-n{cursor:pointer}
-button.rb-n:hover{border-color:var(--brand)}
-button.rb-n:focus-visible{outline:3px solid #9cc3ef;outline-offset:2px}
-.rb-n b{display:block;font-weight:600}
-.rb-n small{display:block;margin-top:2px}
-.rb-n em{display:none;font-style:normal;font-size:calc(12px*var(--fs));color:var(--bad);margin-top:2px}
-.rb-start{background:#f3f5f9;border:1.5px dashed #b9c2cf;color:var(--muted);font-weight:600;width:auto;min-width:62%;margin:0 auto}
-.rb-q{background:#fff8ec;border:1.5px dashed #e0b060}
-.rb-off{background:#fff;border-style:dashed;border-color:#c9d0da;color:var(--muted)}
-.rb-off em{display:block}
-.js .rb-sel,.js .rb-sel:hover{border-color:var(--brand);box-shadow:0 0 0 3px #d3e6f0}
-.rb-v{width:2px;height:16px;background:#c3cbd6;margin:0 auto}
-.rb-fork{height:20px;position:relative}
-.rb-fork::before{content:"";position:absolute;left:50%;top:0;width:2px;height:10px;margin-left:-1px;background:#c3cbd6}
-.rb-fork::after{content:"";position:absolute;left:calc(25% - 4px);right:calc(25% - 4px);top:10px;height:10px;border:2px solid #c3cbd6;border-bottom:0;border-radius:8px 8px 0 0}
-.rb-join::before{top:10px}
-.rb-join::after{top:0;border:2px solid #c3cbd6;border-top:0;border-radius:0 0 8px 8px}
-.rb-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.rb-2>div{min-width:0;display:flex;flex-direction:column}
-.rb-tight{gap:8px}
-.rb-sub::after{left:calc(25% - 2px);right:calc(25% - 2px)}
-.rb-tight .rb-n{padding:10px 6px;font-size:calc(13px*var(--fs))}
-.rb-line{flex:1;width:2px;min-height:8px;background:#c3cbd6;margin:0 auto}
-.rb-own{background:#e9f7ee;border-color:#a9d8b8}
-button.rb-own{cursor:grab}
-button.rb-own:hover{border-color:var(--ok)}
-.rb-own.rb-off{background:#fff;border-color:#c9d0da}
-.rb-add{position:relative;display:flex;flex-direction:column;align-items:center;padding:5px 0;background:linear-gradient(#c3cbd6,#c3cbd6) center/2px 100% no-repeat}
-.rb-last{background:linear-gradient(#c3cbd6,#c3cbd6) center top/2px 8px no-repeat;padding-top:8px}
-.rb-plus{width:24px;height:24px;border-radius:50%;border:1.5px solid #a9d8b8;background:#fff;color:var(--ok);font:700 16px/1 inherit;padding:0 0 2px;cursor:pointer}
-.rb-plus:hover,.rb-over .rb-plus{background:var(--ok);border-color:var(--ok);color:#fff}
-.rb-plus:focus-visible{outline:3px solid #9cc3ef;outline-offset:2px}
-.rb-drag .rb-plus{transform:scale(1.25);border-style:dashed}
-.rb-menu{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:6px;margin-top:5px;z-index:2}
-.rb-acts{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
-.rb-acts .btn:disabled{opacity:.45;cursor:default}
-.rb-time{display:flex;gap:8px;align-items:center}
-.rb-time select{width:auto}
-.no-js .rb-acts,.no-js #step-custom{display:none}
-[data-row][hidden]{display:none!important}
-.rb-l{font-size:calc(12px*var(--fs));font-weight:600;color:var(--muted);text-align:center;padding:1px 0 5px}
-.rb-hint{margin:16px 0 0;text-align:center}
-.rb-edit{position:sticky;top:18px;max-height:max(440px,calc(100vh - 134px));overflow-y:auto}
-.card.rb-edit{padding-bottom:0}
-.card.rb-edit .savebar{margin-bottom:0;background:#fff;z-index:1}
+/* Robot: pestaña «Ajustes» del panel */
+.rb-list[hidden],.rb .savebar[hidden]{display:none}
+.rb-list>.muted:first-child{margin:0 0 6px}
+.rb-row{display:flex;align-items:center;gap:8px;width:100%;padding:12px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--text);font:inherit;font-size:calc(14px*var(--fs));line-height:1.3;text-align:left;cursor:pointer}
+.rb-row:hover b{color:var(--brand)}
+.rb-row:focus-visible{outline:3px solid #9cc3ef;outline-offset:2px}
+.rb-row span{flex:1;min-width:0}
+.rb-row b{display:block;font-weight:600}
+.rb-row small{display:block;margin-top:2px}
+.rb-row em{flex:none;font-style:normal}
+.rb-row i{flex:none;font-style:normal;font-size:calc(18px*var(--fs));color:var(--muted)}
+.rb-row .b-off,.rb-row.rb-off .b-on{display:none}
+.rb-row.rb-off .b-off{display:inline-block}
+.rb-back{margin:-6px 0 10px -8px}
+.rb .savebar{margin:18px -18px -18px;bottom:-18px;padding:12px 18px;background:#fff;z-index:1}
+.rb-hint{margin:16px 0 0}
 .rb-step{margin-bottom:26px}
 .js .rb-step{display:none;margin:0}
 .js .rb-step.rb-show{display:block}
@@ -531,10 +500,12 @@ button.rb-own:hover{border-color:var(--ok)}
 .rb-prev div{background:#fff;border:1px solid #e3e7ee;border-radius:12px 12px 12px 4px;padding:8px 11px;font-size:calc(14px*var(--fs));max-width:92%;white-space:pre-wrap;overflow-wrap:anywhere}
 .rb-prev div:empty::before{content:"(vacío: no se envía)";color:var(--muted)}
 .rb-dirty{margin-right:auto;align-self:center;font-size:calc(13px*var(--fs));font-weight:600;color:var(--warn)}
-.rb .hours td,.rb .hours th{padding:6px 4px}
-.rb .hours input[type=time]{padding:7px 6px}
-@media (max-width:1150px){.rb{grid-template-columns:1fr}.rb-edit{position:static;max-height:none}}
-@media (max-width:520px){.rb-2{gap:8px}.rb-n{padding:9px 6px;font-size:calc(13px*var(--fs))}}
+.rb .table-wrap{margin:0;padding:0}
+.rb .hours td,.rb .hours th{padding:6px 2px}
+.rb .hours input[type=time]{padding:7px 4px;font-size:calc(13px*var(--fs))}
+.rb-said{margin-right:auto;align-self:center;font-size:calc(13px*var(--fs));font-weight:600;color:var(--ok)}
+.rb-said.bad{color:var(--bad)}
+.rb-said:empty{display:none}
 /* Estadísticas */
 .filters{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
 .filters .field{margin:0}
@@ -1715,7 +1686,7 @@ CSS;
         // Respuestas a las preguntas del robot (manda la del chat más reciente).
         $answers = array();
         foreach (array_reverse($convs) as $x) {
-            foreach (Robot::answers($x) as $r) {
+            foreach (Flow::answers($x) as $r) {
                 $answers[$r['label']] = $r['value'];
             }
         }
@@ -2056,25 +2027,19 @@ CSS;
     /* ================================================================ robot (mensajes automáticos) */
 
     /**
-     * Pasos del robot, en el orden del diagrama. Refleja lo que hacen Core::bot_flow, Core::insist_email y Cron::reminders:
-     * si cambia su funcionamiento, hay que cambiarlo también aquí.
+     * Lo que se edita en Robot → Ajustes (panel derecho): lo que no depende del camino del diagrama. Refleja lo que hacen Core::bot_flow y
+     * Cron::reminders: si cambia su funcionamiento, hay que cambiarlo también aquí.
      * on = interruptor; msgs = textos (clave sin _es/_en => título); opts = otros ajustes; when = cuándo se envía.
      */
     const ROBOT = array(
-        'welcome'  => array('title' => 'Bienvenida en la web', 'msgs' => array('welcome' => ''), 'opts' => array(), 'vars' => array('company'),
-            'when' => 'Responde al primer mensaje del cliente (su consulta) y le pide el nombre. También en WhatsApp o Facebook si el perfil no trae nombre.'),
-        'ask'      => array('title' => 'Pide el correo', 'msgs' => array('ask_email' => ''), 'opts' => array(), 'vars' => array('name', 'company'),
-            'when' => 'Se envía cuando el cliente da su nombre. Si ya ha escrito el correo, se salta.'),
-        'known'    => array('title' => 'Bienvenida en WhatsApp y Facebook', 'on' => 'onboarding_social', 'msgs' => array('welcome_known' => ''), 'opts' => array(), 'vars' => array('name', 'company'),
-            'when' => 'Responde al primer mensaje y pide el correo; el nombre se toma del perfil. Si lo desactivas, en WhatsApp y Facebook no se pide ningún dato.'),
-        'insist'   => array('title' => 'Insiste en el correo', 'msgs' => array('need_email' => 'Si contesta otra cosa', 'invalid_email' => 'Si el correo está mal escrito'), 'opts' => array('email_asks'), 'vars' => array('name', 'company'),
-            'when' => 'Se repite hasta que el cliente da un correo válido o le contesta una persona.'),
         'hours'    => array('title' => 'Horario y chat cerrado', 'msgs' => array('closed' => 'Texto de la ventana de chat de la web fuera de horario'), 'opts' => array('hours', 'holidays'), 'vars' => array('hours', 'company'),
             'when' => 'Decide qué contesta el robot y el color del circulito de la web.'),
-        'thanks'   => array('title' => 'Gracias, en horario', 'msgs' => array('thanks' => ''), 'opts' => array(), 'vars' => array('name', 'email', 'company'),
-            'when' => 'Al recibir un correo válido, dentro de horario (o siempre, si la respuesta fuera de horario está desactivada).'),
+        'social'   => array('title' => 'WhatsApp y Facebook', 'on' => 'onboarding_social', 'msgs' => array(), 'opts' => array(), 'vars' => array(),
+            'when' => 'El robot atiende también a los clientes nuevos de WhatsApp y Facebook. Si lo desactivas, en esos canales el diagrama no empieza y el chat pasa directamente a una persona.'),
+        'emoji'    => array('title' => 'Nombre con emojis', 'msgs' => array('name_emoji' => ''), 'opts' => array(), 'vars' => array('company'),
+            'when' => 'Si el cliente contesta con emojis a la pregunta del nombre: no se guarda y se le vuelve a preguntar.'),
         'ooh'      => array('title' => 'Fuera de horario', 'on' => 'ooh_enabled', 'msgs' => array('ooh' => ''), 'opts' => array(), 'vars' => array('name', 'email', 'company'),
-            'when' => 'Al recibir un correo válido, fuera de horario. Después, como mucho una vez cada 12 horas si vuelve a escribir.'),
+            'when' => 'Si el cliente vuelve a escribir fuera de horario cuando el diagrama ya ha terminado, como mucho una vez cada 12 horas.'),
         'reminder' => array('title' => 'Recordatorio', 'on' => 'reminder_enabled', 'msgs' => array('reminder' => ''), 'opts' => array('reminder_minutes'), 'vars' => array('name', 'company'),
             'when' => 'Si nadie contesta al cliente, solo en horario laboral. Además vuelve a sonar el aviso a los agentes.'),
         'window'   => array('title' => 'Límite de 24 h (WhatsApp y Facebook)', 'on' => 'window_notice_enabled', 'msgs' => array('window_notice' => 'Si tenemos su correo', 'window_noemail' => 'Si no tenemos su correo', 'window_nomail' => 'Si dice que no tiene correo'), 'opts' => array('window_hours'), 'vars' => array('name', 'email', 'company'),
@@ -2091,20 +2056,17 @@ CSS;
                 $fields = $g['fields'];
             }
         }
-        $live = Flow::live();
-        // Con el diagrama publicado, en «Tiempos y horario» solo quedan los pasos que no dependen del camino.
-        $only = $live ? array_values(array_diff(array('hours', 'ooh', 'reminder', 'window', 'followup'), Flow::handles_window() ? array('window') : array())) : array_keys(self::ROBOT);
-        if ($live) {
-            $keep = array('robot_steps' => true, 'onboarding_social' => true);
-            foreach ($only as $k) {
-                $s = self::ROBOT[$k];
-                $keep += array_fill_keys($s['opts'], true) + (isset($s['on']) ? array($s['on'] => true) : array());
-                foreach ($s['msgs'] as $m => $_) {
-                    $keep += array($m . '_es' => true, $m . '_en' => true);
-                }
+        // El aviso del límite de 24 h, solo si el diagrama no lo lleva.
+        $only = array_values(array_diff(array_keys(self::ROBOT), Flow::handles_window() ? array('window') : array()));
+        $keep = array();
+        foreach ($only as $k) {
+            $s = self::ROBOT[$k];
+            $keep += array_fill_keys($s['opts'], true) + (isset($s['on']) ? array($s['on'] => true) : array());
+            foreach ($s['msgs'] as $m => $_) {
+                $keep += array($m . '_es' => true, $m . '_en' => true);
             }
-            $fields = array_values(array_filter($fields, function ($f) use ($keep) { return isset($keep[$f['k']]); }));
         }
+        $fields = array_values(array_filter($fields, function ($f) use ($keep) { return isset($keep[$f['k']]); }));
         if ($method === 'POST') {
             self::check_csrf();
             $action = (string) ($_POST['action'] ?? '');
@@ -2119,107 +2081,99 @@ CSS;
                         Flow::save_draft($graph);
                         self::flash('Borrador guardado. Todavía no lo ven los clientes.');
                     }
-                } elseif ($action === 'off') {
-                    Flow::off($me);
-                    self::flash('Vuelve a funcionar el robot anterior. El diagrama queda como borrador.');
                 } elseif ($action === 'discard') {
                     Flow::discard();
                     self::flash('Borrador descartado.');
                 } else {
                     $step = (string) ($_POST['step'] ?? '');
-                    $back = '/admin/robot?vista=tiempos' . (preg_match('/^[a-z]{1,12}\d{0,8}$/', $step) ? '&step=' . $step : '');
+                    $back = '/admin/robot?vista=ajustes' . (isset(self::ROBOT[$step]) ? '&step=' . $step : '');
                     self::save_group($fields);
+                    if (!empty($_POST['ajax'])) { // sin recargar: el diagrama puede tener cambios sin guardar
+                        self::robot_json(array('ok' => 1, 'hours' => Hours::summary('es'), 'hours_en' => Hours::summary('en'), 'now' => self::robot_now()));
+                    }
                     self::flash('Cambios guardados');
                 }
             } catch (ApiError $e) {
+                if (!empty($_POST['ajax'])) {
+                    self::robot_json(array('ok' => 0, 'error' => $e->getMessage()));
+                }
                 self::flash($e->getMessage(), true);
             }
             self::redirect($back);
         }
-        $times = ($_GET['vista'] ?? '') === 'tiempos';
-        $tab = function ($v, $l, $on) { return '<button type="submit" name="vista" value="' . $v . '" class="btn' . ($on ? ' on' : '') . '" role="tab" aria-selected="' . ($on ? 'true' : 'false') . '">' . $l . '</button>'; };
-        $tabs = '<form method="get" action="/admin/robot" class="tabs" role="tablist">' . $tab('', '🔀 Conversación', !$times) . $tab('tiempos', $live ? '⏱ Tiempos y horario' : '🤖 Robot en uso (anterior)', $times) . '</form>';
-        self::layout('Robot', 'Qué dice el robot, cuándo lo dice y en qué horario', $tabs . ($times ? self::robot($fields, $only) : self::flow_page($live)), $me);
+        $open = in_array($_GET['vista'] ?? '', array('ajustes', 'tiempos'), true); // «tiempos»: enlaces de cuando era una pestaña aparte
+        self::layout('Robot', 'Qué dice el robot, cuándo lo dice y en qué horario', self::flow_page(self::robot($fields, $only), $open), $me);
     }
 
-    /** Lienzo de la conversación: lo dibuja flow.js a partir del JSON. */
-    private static function flow_page($live)
+    private static function robot_json(array $r)
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($r, JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    private static function robot_now()
+    {
+        return Hours::is_open() ? 'DENTRO de horario' : 'FUERA de horario';
+    }
+
+    /** Lienzo de la conversación: lo dibuja flow.js a partir del JSON. $settings: formulario de la pestaña «Ajustes» del panel derecho. */
+    private static function flow_page($settings, $open)
     {
         $pending = Flow::pending();
         $add = function ($t, $l) { return '<button type="button" class="btn btn-secondary btn-sm" data-add="' . $t . '">' . $l . '</button>'; };
         $act = function ($a, $l, $title = '') { return '<button type="button" class="btn btn-secondary btn-sm" data-a="' . $a . '"' . ($title !== '' ? ' title="' . $title . '" aria-label="' . $title . '"' : '') . '>' . $l . '</button>'; };
+        $tab = function ($k, $l) { return '<button type="button" class="btn" role="tab" id="fl-t-' . $k . '" data-tab="' . $k . '" aria-controls="fl-p-' . $k . '">' . $l . '</button>'; };
         $one = function ($action, $label, $confirm) {
             return '<form method="post" action="/admin/robot" class="inline" data-confirm="' . self::h($confirm) . '">' . self::csrf_field() . '<input type="hidden" name="action" value="' . $action . '"><button class="btn btn-ghost btn-sm">' . $label . '</button></form>';
         };
-        $state = $live
-            ? '<span class="badge b-on">Publicado</span><span>Los chats nuevos usan este diagrama.</span>' . ($pending ? ' <span class="badge b-custom">Borrador con cambios sin publicar</span>' : '')
-            : '<span class="badge b-off">Sin publicar</span><span>Los clientes siguen con el robot anterior. Este diagrama hace lo mismo: cámbialo y pulsa <b>Publicar</b>.</span>';
+        $state = '<span class="badge b-on">Publicado</span><span>Los chats nuevos usan este diagrama.</span>' . ($pending ? ' <span class="badge b-custom">Borrador con cambios sin publicar</span>' : '');
         return '<div class="fl-state">' . $state . ' <span class="fl-state-a">'
-            . ($pending ? $one('discard', $live ? 'Descartar borrador' : 'Empezar de nuevo', '¿Descartar los cambios del borrador?') : '')
-            . ($live ? $one('off', 'Volver al robot anterior', '¿Volver al robot anterior? El diagrama se conserva como borrador.') : '') . '</span></div>'
-            . '<form method="post" action="/admin/robot" id="flow" data-company="' . self::h(Settings::get('company_name')) . '">' . self::csrf_field()
-            . '<input type="hidden" name="graph" value="' . self::h(json_encode(Flow::draft(), JSON_UNESCAPED_UNICODE)) . '">'
+            . ($pending ? $one('discard', 'Descartar borrador', '¿Descartar los cambios del borrador?') : '') . '</span></div>'
+            // El formulario del diagrama va suelto (sus botones llevan form="flow-form"): dentro del panel está el de los ajustes.
+            . '<div id="flow" data-company="' . self::h(Settings::get('company_name')) . '" data-tab="' . ($open ? 'set' : 'edit') . '"><form method="post" action="/admin/robot" id="flow-form">' . self::csrf_field()
+            . '<input type="hidden" name="graph" value="' . self::h(json_encode(Flow::draft(), JSON_UNESCAPED_UNICODE)) . '"></form>'
             . '<div class="fl-bar"><span>Añadir:</span>' . $add('say', '💬 Mensaje') . $add('ask', '❓ Pregunta') . $add('cond', '🔀 Bifurcación') . $add('ai', '✨ AI') . $add('end', '👤 Final') . $add('timer', '⏱ Tiempo')
-            . '<span class="fl-sep"></span>' . $act('undo', '↶ Deshacer') . $act('arrange', 'Ordenar') . $act('zout', '−', 'Alejar') . $act('zin', '+', 'Acercar') . '<span class="fl-sep"></span>' . $act('test', '▶ Probar') . '</div>'
+            . '<span class="fl-sep"></span>' . $act('undo', '↶ Deshacer') . $act('arrange', 'Ordenar') . $act('zout', '−', 'Alejar') . $act('zin', '+', 'Acercar') . '</div>'
             . '<div class="fl-warn" hidden></div>'
             . '<div class="fl-grid"><div class="fl-canvas" aria-label="Diagrama del robot"><div class="fl-size"><div class="fl-world"><svg class="fl-lines" aria-hidden="true"><defs><marker id="fl-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#8a97a8"/></marker></defs></svg></div></div></div>'
-            . '<div class="fl-side"><div class="fl-edit"></div><div class="fl-sim" hidden><h2>▶ Probar</h2><p class="muted">No envía nada a nadie. Usa el diagrama tal como está en pantalla.</p>'
+            . '<div class="fl-side"><div class="tabs fl-tabs" role="tablist" aria-label="Robot">' . $tab('edit', 'Caja') . $tab('set', 'Ajustes') . $tab('sim', '▶ Probar') . '</div>'
+            . '<div class="fl-edit" id="fl-p-edit" role="tabpanel" aria-labelledby="fl-t-edit"></div>'
+            . '<div class="fl-set" id="fl-p-set" role="tabpanel" aria-labelledby="fl-t-set" hidden>' . $settings . '</div>'
+            . '<div class="fl-sim" id="fl-p-sim" role="tabpanel" aria-labelledby="fl-t-sim" hidden><p class="muted">No envía nada a nadie. Usa el diagrama tal como está en pantalla.</p>'
             . '<div class="grid2"><label class="field"><span class="label">Canal</span><select data-s="channel"><option value="web">Web</option><option value="whatsapp">WhatsApp</option><option value="facebook">Facebook</option></select></label>'
             . '<label class="field"><span class="label">Horario</span><select data-s="hours"><option value="1">En horario</option><option value="0">Cerrado</option></select></label></div>'
             . '<div class="fl-timers"></div><div class="fl-log" aria-live="polite"></div><div class="fl-send"><input type="text" class="fl-in" aria-label="Mensaje del cliente" placeholder="Escribe como el cliente…">' . $act('simsend', 'Enviar') . $act('simreset', '↺', 'Empezar otra vez') . '</div></div></div></div>'
-            . '<div class="savebar fl-save"><span class="rb-dirty fl-dirty" hidden>Cambios sin guardar</span><span class="fl-status"></span><button type="submit" name="action" value="draft" class="btn btn-secondary">Guardar borrador</button><button type="submit" name="action" value="publish" class="btn btn-primary">Publicar</button></div></form>'
-            . '<script src="/flow.js?v=' . (int) @filemtime(BZC_ROOT . '/public/flow.js') . '" defer></script>';
+            . '<div class="savebar fl-save"><span class="rb-dirty fl-dirty" hidden>Cambios sin guardar</span><span class="fl-status"></span><button type="submit" form="flow-form" name="action" value="draft" class="btn btn-secondary">Guardar borrador</button><button type="submit" form="flow-form" name="action" value="publish" class="btn btn-primary">Publicar</button></div></div>'
+            . '<script src="/flow.js?v=' . (int) @filemtime(BZC_ROOT . '/public/flow.js') . '" defer></script>'
+            . '<script src="/robot.js?v=' . (int) @filemtime(BZC_ROOT . '/public/robot.js') . '" defer></script>';
     }
 
-    /** Editor del robot anterior o, con el diagrama publicado, solo de los pasos $only (tiempos y horario). */
+    /** Pestaña «Ajustes» del panel: la lista de los pasos $only de ROBOT y, al pulsar uno, su editor. Se guarda aparte del diagrama. */
     private static function robot(array $fields, array $only)
     {
-        $all = !array_diff(array_keys(self::ROBOT), $only);
         $f = array();
         foreach ($fields as $x) {
             $f[$x['k']] = $x;
         }
-        $sel = isset($_GET['step']) && (isset(self::ROBOT[(string) $_GET['step']]) || preg_match('/^c\d{1,8}$/', (string) $_GET['step'])) ? (string) $_GET['step'] : ($all ? 'welcome' : 'hours');
-        // Hueco donde robot.js dibuja los pasos propios y los botones «+».
-        $slot = function ($k) { return '<div class="rb-slot" data-slot="' . $k . '"><div class="rb-v" aria-hidden="true"></div></div>'; };
+        $sel = in_array((string) ($_GET['step'] ?? ''), $only, true) ? (string) $_GET['step'] : '';
 
-        // Nodo del diagrama. $sub: texto pequeño; {clave} se sustituye por el valor del ajuste (también al escribir, con admin.js).
-        $node = function ($k, $label, $sub = '') use ($sel) {
+        // Texto pequeño de cada fila; {clave} se sustituye por el valor del ajuste (también al escribir, con robot.js).
+        $subs = array(
+            'social' => 'El robot atiende también ahí', 'emoji' => 'Se le vuelve a pedir el nombre', 'ooh' => 'Como mucho cada 12 horas',
+            'reminder' => 'A los {reminder_minutes} minutos, en horario', 'window' => 'A las {window_hours} horas, WhatsApp y Facebook',
+            'followup' => 'A las {followup_hours} horas',
+        );
+        $list = '';
+        foreach ($only as $k) {
             $s = self::ROBOT[$k];
-            $on = !isset($s['on']) || (int) Settings::get($s['on']);
+            $sub = $k === 'hours' ? (Hours::summary('es') ?: 'Sin días laborables') : $subs[$k];
             $txt = preg_replace_callback('/\{(\w+)\}/', function ($m) { return (int) Settings::get($m[1]); }, $sub);
-            return '<button type="button" class="rb-n' . ($k === 'hours' ? ' rb-q' : '') . ($on ? '' : ' rb-off') . ($k === $sel ? ' rb-sel' : '') . '" data-step="' . $k . '"' . (isset($s['on']) ? ' data-on="' . $s['on'] . '"' : '') . ' aria-controls="step-' . $k . '">'
-                . '<b>' . $label . '</b>' . ($sub !== '' ? '<small data-tpl="' . self::h($sub) . '">' . self::h($txt) . '</small>' : '') . '<em>Desactivado</em></button>';
-        };
-        $start = function ($t) { return '<div class="rb-n rb-start">' . $t . '</div>'; };
-        $v = '<div class="rb-v" aria-hidden="true"></div>';
-        $fork = '<div class="rb-fork" aria-hidden="true"></div>';
-        $join = '<div class="rb-fork rb-join" aria-hidden="true"></div>';
-        $sub = '<div class="rb-fork rb-sub" aria-hidden="true"></div>';
-        $subJoin = '<div class="rb-fork rb-join rb-sub" aria-hidden="true"></div>';
-        $lab = function ($t) { return '<div class="rb-l">' . $t . '</div>'; };
-
-        $diagram = '<div class="rb-flow" aria-label="Diagrama de flujo del robot">'
-            . $start('Escribe un cliente nuevo') . $fork
-            . '<div class="rb-2"><div>' . $lab('Web') . $node('welcome', 'Bienvenida', 'Pide el nombre') . $slot('before') . $node('ask', 'Pide el correo') . '</div>'
-            . '<div class="rb-fill">' . $lab('WhatsApp y Facebook') . $node('known', 'Bienvenida', 'Pide el correo') . '<div class="rb-line" aria-hidden="true"></div></div></div>' . $join
-            . $start('¿Ha dado un correo válido?') . $fork
-            . '<div class="rb-2"><div>' . $lab('No') . $node('insist', '↺ Insiste', 'Hasta {email_asks} veces') . '<div class="rb-line" aria-hidden="true"></div></div>'
-            . '<div>' . $lab('Sí') . $slot('data') . $node('hours', '¿Estamos en horario?', Hours::summary('es') ?: 'Sin días laborables') . $sub
-            . '<div class="rb-2 rb-tight"><div>' . $lab('Sí') . $node('thanks', 'Gracias') . '</div><div>' . $lab('No') . $node('ooh', 'Fuera de horario') . '</div></div>' . $subJoin . $slot('end') . '</div></div>' . $join
-            . $start('Espera a una persona') . $fork
-            . '<div class="rb-2"><div>' . $lab('Nadie le contesta') . $node('reminder', 'Recordatorio', 'A los {reminder_minutes} minutos, en horario') . $v . $node('window', 'Límite de 24 h', 'A las {window_hours} horas, WhatsApp y Facebook') . $slot('no_agent') . '</div>'
-            . '<div>' . $lab('El cliente no responde al agente') . $node('followup', 'Seguimiento', 'A las {followup_hours} horas') . $slot('no_client') . '</div></div></div>';
-
-        if (!$all) {
-            $diagram = '<div class="rb-flow" aria-label="Tiempos y horario">' . $start('Horario') . $v
-                . '<div class="rb-2"><div>' . $node('hours', '¿Estamos en horario?', Hours::summary('es') ?: 'Sin días laborables') . '</div><div>' . $node('ooh', 'Vuelve a escribir fuera de horario', 'Como mucho cada 12 horas') . '</div></div>' . $join
-                . $start('Espera a una persona') . $fork
-                . '<div class="rb-2"><div>' . $lab('Nadie le contesta') . $node('reminder', 'Recordatorio', 'A los {reminder_minutes} minutos, en horario')
-                . (in_array('window', $only, true) ? $v . $node('window', 'Límite de 24 h', 'A las {window_hours} horas, WhatsApp y Facebook') : '') . $slot('no_agent') . '</div>'
-                . '<div>' . $lab('El cliente no responde al agente') . $node('followup', 'Seguimiento', 'A las {followup_hours} horas') . $slot('no_client') . '</div></div></div>';
+            $list .= '<button type="button" class="rb-row" data-step="' . $k . '"' . (isset($s['on']) ? ' data-on="' . $s['on'] . '"' : '') . '><span><b>' . self::h($s['title']) . '</b>'
+                . '<small' . ($k === 'hours' ? ' class="rb-hours"' : ' data-tpl="' . self::h($sub) . '"') . '>' . self::h($txt) . '</small></span>'
+                . (isset($s['on']) ? '<em class="badge b-on">Activado</em><em class="badge b-off">Desactivado</em>' : '') . '<i aria-hidden="true">›</i></button>';
         }
-        $used = array('robot_steps' => true);
+        $used = array();
         $area = function ($k, $lang) use ($f, &$used) {
             $used[$k] = true;
             return '<div class="field"><label for="' . $k . '">' . $lang . '</label><textarea class="rb-t" id="' . $k . '" name="' . $k . '" rows="3" maxlength="2000">' . self::h(Settings::get($k)) . '</textarea></div>';
@@ -2229,13 +2183,13 @@ CSS;
             if (!in_array($k, $only, true)) {
                 continue;
             }
-            $steps .= '<section class="rb-step' . ($k === $sel ? ' rb-show' : '') . '" id="step-' . $k . '" data-key="' . $k . '"><h2>' . self::h($s['title']) . '</h2><p class="muted">' . self::h($s['when']) . '</p>';
+            $steps .= '<section class="rb-step' . ($k === $sel ? ' rb-show' : '') . '" id="step-' . $k . '" data-key="' . $k . '"><button type="button" class="btn btn-ghost btn-sm rb-back">‹ Todos los ajustes</button><h2>' . self::h($s['title']) . '</h2><p class="muted">' . self::h($s['when']) . '</p>';
             if (isset($s['on'])) {
                 $used[$s['on']] = true;
                 $steps .= '<label class="switch"><input type="checkbox" role="switch" name="' . $s['on'] . '" value="1" ' . ((int) Settings::get($s['on']) ? 'checked' : '') . '><span><b>Activado</b></span></label>';
             }
             if ($k === 'hours') {
-                $steps .= '<div class="info-box">Zona horaria: <b>' . self::h(cfg('timezone')) . '</b> · Ahora mismo: <b>' . (Hours::is_open() ? 'DENTRO de horario' : 'FUERA de horario') . '</b></div>';
+                $steps .= '<div class="info-box">Zona horaria: <b>' . self::h(cfg('timezone')) . '</b> · Ahora mismo: <b class="rb-now">' . self::robot_now() . '</b></div>';
             }
             foreach ($s['opts'] as $o) {
                 $used[$o] = true;
@@ -2248,31 +2202,6 @@ CSS;
             }
             $steps .= '</section>';
         }
-        // Editor de los pasos propios: lo rellena robot.js (los campos no tienen «name»: se envía el JSON de robot_steps).
-        $select = function ($f, array $o) {
-            $h = '<select data-f="' . $f . '" aria-label="' . $f . '">';
-            foreach ($o as $k => $l) {
-                $h .= '<option value="' . $k . '">' . $l . '</option>';
-            }
-            return $h . '</select>';
-        };
-        $row = function ($k, $label, $html, $help = '') { return '<div class="field" data-row="' . $k . '"><span class="label">' . $label . '</span>' . $html . ($help !== '' ? '<small>' . $help . '</small>' : '') . '</div>'; };
-        $act = function ($do, $label, $class = 'btn-secondary') { return '<button type="button" class="btn ' . $class . ' btn-sm" data-do="' . $do . '">' . $label . '</button>'; };
-        $steps .= '<section class="rb-step" id="step-custom" data-key="custom"><h2>Paso propio</h2><p class="muted rb-when"></p>'
-            . '<div class="rb-acts">' . $act('up', '↑ Subir') . $act('down', '↓ Bajar') . $act('copy', 'Duplicar') . $act('del', '🗑 Eliminar', 'btn-danger') . '</div>'
-            . '<label class="switch"><input type="checkbox" role="switch" data-f="on"><span><b>Activado</b></span></label>'
-            . '<div class="field"><span class="label">Nombre del paso</span><input type="text" data-f="title" maxlength="60" aria-label="Nombre del paso"><small>Solo lo ve el equipo. En las preguntas, es el nombre del dato en la ficha (por ejemplo, «Modelo de camión»).</small></div>'
-            . $row('slot', 'Dónde', $select('slot', array('before' => 'Antes de pedir el correo (web)', 'data' => 'Al recibir el correo', 'end' => 'Después de Gracias o Fuera de horario', 'no_agent' => 'Si nadie le contesta', 'no_client' => 'Si el cliente no responde')))
-            . $row('type', 'Qué hace', $select('type', array('message' => 'Envía un mensaje', 'question' => 'Pregunta y guarda la respuesta')))
-            . $row('kind', 'Respuesta que espera', $select('kind', array('text' => 'Cualquier texto', 'number' => 'Un número', 'phone' => 'Un teléfono', 'options' => 'Una de varias opciones')), 'Si la respuesta no vale, repite la pregunta una vez y después acepta lo que diga.')
-            . '<div data-row="opts" class="grid2"><div class="field"><span class="label">Opciones (español)</span><textarea data-f="opts_es" rows="4" aria-label="Opciones en español" placeholder="Una por línea"></textarea></div><div class="field"><span class="label">Opciones (inglés)</span><textarea data-f="opts_en" rows="4" aria-label="Opciones en inglés" placeholder="Opcional"></textarea></div></div>'
-            . $row('time', 'Cuándo', '<div class="rb-time"><input type="number" data-f="amount" min="1" max="1380" aria-label="Cantidad">' . $select('unit', array('1' => 'minutos', '60' => 'horas')) . '</div>', 'Como máximo 23 horas.')
-            . '<div class="grid2">' . $row('channel', 'Canal', $select('channel', array('all' => 'Todos', 'web' => 'Web', 'whatsapp' => 'WhatsApp', 'facebook' => 'Facebook')))
-            . $row('when', 'Horario', $select('when', array('always' => 'Siempre', 'open' => 'Solo en horario', 'closed' => 'Solo fuera de horario'))) . '</div>'
-            . '<div class="rb-msg"><div class="field"><span class="label">Español</span><textarea class="rb-t" data-f="es" rows="3" maxlength="1500" aria-label="Texto en español"></textarea></div>'
-            . '<div class="field"><span class="label">Inglés (opcional)</span><textarea class="rb-t" data-f="en" rows="3" maxlength="1500" aria-label="Texto en inglés"></textarea><small>Si lo dejas vacío, se traduce solo desde el español.</small></div>'
-            . '<div class="rb-vars">' . implode('', array_map(function ($x) { return '<button type="button" class="btn btn-secondary btn-sm" data-insert="{' . $x . '}">+ {' . $x . '}</button>'; }, array('name', 'email', 'company'))) . '</div>'
-            . '<div class="rb-prev" aria-hidden="true"><span>Así lo ve el cliente</span><div></div></div></div></section>';
         // Red de seguridad: un ajuste nuevo que no esté en ningún paso se sigue pudiendo editar (y no se borra al guardar).
         $rest = '';
         foreach ($fields as $x) {
@@ -2280,14 +2209,12 @@ CSS;
                 $rest .= self::field($x, Settings::get($x['k']));
             }
         }
-        $own = Settings::get('robot_steps');
-        $own = json_encode(array('next' => (int) ($own['next'] ?? 1), 'steps' => Robot::steps()), JSON_UNESCAPED_UNICODE);
-        return '<form method="post" class="rb" id="robot" data-company="' . self::h(Settings::get('company_name')) . '" data-hours="' . self::h(Hours::summary('es')) . '" data-hours-en="' . self::h(Hours::summary('en')) . '">'
-            . self::csrf_field() . '<input type="hidden" name="step" value="' . $sel . '"><input type="hidden" name="robot_steps" value="' . self::h($own) . '">'
-            . '<div class="card">' . $diagram . '<p class="muted rb-hint">Pulsa un paso para editarlo o <b>+</b> para añadir uno. Los pasos propios (verdes) se pueden arrastrar a otro <b>+</b>.</p></div>'
-            . '<div class="card rb-edit">' . $steps . ($rest !== '' ? '<h2>Otros ajustes</h2>' . $rest : '')
-            . '<div class="savebar"><span class="rb-dirty" hidden>Cambios sin guardar</span><button type="reset" class="btn btn-secondary">Deshacer</button><button type="submit" class="btn btn-primary">💾 Guardar</button></div></div></form>'
-            . '<script src="/robot.js?v=' . (int) @filemtime(BZC_ROOT . '/public/robot.js') . '" defer></script>';
+        return '<form method="post" action="/admin/robot" class="rb" id="robot" data-company="' . self::h(Settings::get('company_name')) . '" data-hours="' . self::h(Hours::summary('es')) . '" data-hours-en="' . self::h(Hours::summary('en')) . '">'
+            . self::csrf_field() . '<input type="hidden" name="step" value="' . $sel . '">'
+            . '<div class="rb-list"><p class="muted">Se aplican al guardar, sin publicar el diagrama.</p>' . $list
+            . '<p class="muted rb-hint">Para enviar otros mensajes al cabo de un tiempo, añade al diagrama una caja <b>⏱ Tiempo</b>.</p>' . ($rest !== '' ? '<h2>Otros ajustes</h2>' . $rest : '') . '</div>'
+            . $steps
+            . '<div class="savebar"><span class="rb-dirty" hidden>Cambios sin guardar</span><span class="rb-said" role="status"></span><button type="reset" class="btn btn-secondary">Deshacer</button><button type="submit" class="btn btn-primary">Guardar ajustes</button></div></form>';
     }
 
     /* ================================================================ AI (contesta en el robot) */
@@ -2401,7 +2328,7 @@ CSS;
         $st = $problem !== '' ? '<div class="alert alert-bad" role="alert">⚠️ ' . self::h($problem) . '</div>'
             : ($err ? '<div class="alert alert-bad" role="alert">⚠️ La última consulta falló (' . self::when($err['t'] * 1000) . '): ' . self::h($err['msg']) . '</div>' : '<div class="info-box">✅ Lista para contestar' . (is_array($last) && !empty($last['ok']) ? ' · última respuesta de OpenAI: ' . self::when($last['ok'] * 1000) : '') . '.</div>');
         if (!Flow::has_ai()) {
-            $st .= '<div class="info-box">' . (Flow::live() ? 'El diagrama publicado no tiene ninguna caja <b>✨ AI</b>: añádela en Robot y publica.' : 'El diagrama del robot no está publicado: la AI solo contesta desde el diagrama.') . '</div>';
+            $st .= '<div class="info-box">' . 'El diagrama publicado no tiene ninguna caja <b>✨ AI</b>: añádela en Robot y publica.' . '</div>';
         }
         $html = $st . '<div class="card"><h2>Instrucción</h2><p class="muted">Qué tiene que hacer la AI y a quién debe contestar. Si la instrucción no permite contestar o la respuesta no está en los recursos, se calla y el chat pasa a una persona.</p>'
             . $form('save', '<label class="switch"><input type="checkbox" role="switch" name="enabled" value="1" ' . (Assistant::enabled() ? 'checked' : '') . '><span><b>AI activada</b><small>Desactivada, el robot sigue por «No contesta».</small></span></label>'
@@ -2564,8 +2491,6 @@ CSS;
         $k = self::h($f['k']);
         $help = !empty($f['help']) ? '<small>' . self::h($f['help']) . '</small>' : '';
         switch ($f['type']) {
-            case 'robot':
-                return ''; // pasos propios: se editan en el diagrama (ver robot)
             case 'info':
                 if ($f['k'] === 'openai_credit_info') {
                     return Credit::box(function ($s) { return self::h($s); });

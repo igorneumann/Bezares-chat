@@ -34,7 +34,6 @@ class Settings
                 array('k' => 'help_devices', 'label' => 'Posición y dispositivos', 'type' => 'info', 'def' => '', 'help' => 'La esquina del icono y los dispositivos donde aparece se configuran en el plugin de WordPress.'),
             )),
             array('group' => 'Robot', 'fields' => array(
-                array('k' => 'robot_steps', 'label' => 'Pasos propios', 'type' => 'robot', 'def' => array('next' => 1, 'steps' => array())),
                 array('k' => 'welcome_es', 'label' => 'Bienvenida, pide el nombre (ES)', 'type' => 'textarea', 'def' => '¡Hola! Bienvenido a {company}. Para atenderte mejor, ¿cómo te llamas?'),
                 array('k' => 'welcome_en', 'label' => 'Bienvenida, pide el nombre (EN)', 'type' => 'textarea', 'def' => 'Hi! Welcome to {company}. To help you better, what is your name?'),
                 array('k' => 'ask_email_es', 'label' => 'Pide el correo (ES)', 'type' => 'textarea', 'def' => 'Encantados, {name}. Déjanos tu correo y, si no podemos atenderte ahora, te respondemos allí.'),
@@ -50,7 +49,7 @@ class Settings
                 array('k' => 'name_emoji_en', 'label' => 'Nombre con emojis (EN)', 'type' => 'textarea', 'def' => 'Emojis are not allowed in the name. Could you type your name, please?'),
                 array('k' => 'thanks_es', 'label' => 'Gracias, pasando con una persona (ES)', 'type' => 'textarea', 'def' => '¡Gracias! Te pasamos con una persona de nuestro equipo, en seguida te atiende.'),
                 array('k' => 'thanks_en', 'label' => 'Gracias, pasando con una persona (EN)', 'type' => 'textarea', 'def' => 'Thank you! We are connecting you with someone from our team, they will be with you shortly.'),
-                array('k' => 'onboarding_social', 'label' => 'Pedir el correo también en WhatsApp/Facebook', 'type' => 'bool', 'def' => 1, 'help' => 'El nombre se toma del perfil.'),
+                array('k' => 'onboarding_social', 'label' => 'El robot atiende también en WhatsApp y Facebook', 'type' => 'bool', 'def' => 1),
                 array('k' => 'welcome_known_es', 'label' => 'Bienvenida WhatsApp/Facebook (ES)', 'type' => 'textarea', 'def' => '¡Hola {name}! Gracias por escribir a {company}. ¿Nos indicas tu correo electrónico?'),
                 array('k' => 'welcome_known_en', 'label' => 'Bienvenida WhatsApp/Facebook (EN)', 'type' => 'textarea', 'def' => 'Hi {name}! Thanks for contacting {company}. Could you tell us your email address?'),
                 array('k' => 'hours', 'label' => 'Horario semanal', 'type' => 'hours', 'def' => array(0 => $off, 1 => $day, 2 => $day, 3 => $day, 4 => $day, 5 => $day, 6 => $off)),
@@ -171,6 +170,13 @@ class Settings
         self::$cache = null;
     }
 
+    /** Borra un ajuste interno. */
+    public static function forget($k)
+    {
+        DB::delete('settings', array('k' => $k));
+        self::$cache = null;
+    }
+
     public static function save(array $in)
     {
         $fields = self::fields();
@@ -206,8 +212,6 @@ class Settings
                     );
                 }
                 $v = $h;
-            } elseif ($t === 'robot') {
-                $v = Robot::clean($v);
             } elseif ($t === 'origins') {
                 $v = implode("\n", self::parse_origins((string) $v));
             } elseif ($t === 'textarea') {

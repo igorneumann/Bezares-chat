@@ -70,7 +70,7 @@ class DB
         self::exec('DELETE FROM `' . $table . '` WHERE ' . $w, array_values($where));
     }
 
-    const SCHEMA_VERSION = '20';
+    const SCHEMA_VERSION = '21';
 
     /** Aplica el esquema si la versión guardada no es la actual (tras actualizar el código). */
     public static function ensure_schema()
@@ -96,6 +96,11 @@ class DB
                 Flow::upgrade_email_text(); // nuevo texto para pedir el correo (si no se había cambiado)
             } catch (Throwable $e) {
                 log_error('Robot (texto del correo): ' . $e->getMessage());
+            }
+            try {
+                Flow::ensure(); // el robot es siempre el diagrama: si no había ninguno publicado, se publica el de partida
+            } catch (Throwable $e) { // si falla, lo hace el primer chat (Flow::live)
+                log_error('Robot (diagrama de partida): ' . $e->getMessage());
             }
             self::exec("REPLACE INTO settings (k, v) VALUES ('schema_version', ?)", array(json_encode(self::SCHEMA_VERSION)));
         }
@@ -261,7 +266,7 @@ class DB
         if (!in_array('flow_ver', $cols, true)) {
             self::pdo()->exec('ALTER TABLE conversations ADD flow_ver INT UNSIGNED NOT NULL DEFAULT 0');
         }
-        // Pasos propios del robot: respuestas del cliente y huecos del diagrama ya recorridos (JSON, ver robot.php).
+        // Pasos propios del robot: respuestas del cliente y (JSON, ver flow.php).
         if (!in_array('answers', $cols, true)) {
             self::pdo()->exec('ALTER TABLE conversations ADD answers TEXT NULL');
         }

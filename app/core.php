@@ -275,8 +275,8 @@ class Core
         if (!(int) $c['window_first_at']) {
             $f['window_first_at'] = $now;
         }
-        if ($noEmail && !(Flow::live() && Flow::wait_email($id, false))) {
-            $f += array('onboarding' => 'email', 'onboarding_tries' => 1); // su respuesta se lee como correo
+        if ($noEmail && !Flow::wait_email($id, false)) {
+            $f += array('onboarding' => 'email', 'onboarding_tries' => 0); // el diagrama no tiene caja del correo: su respuesta se lee aquí (given_email)
         }
         self::update($id, $f);
         self::note($id, 'Aviso enviado: se le contestará por correo. Se deja de contar el tiempo de respuesta.');
@@ -328,12 +328,7 @@ class Core
 
         if (!$c) {
             $new = true;
-            $onb = 'done';
-            if ($channel === 'web') {
-                $onb = 'name';
-            } elseif (Settings::get('onboarding_social')) {
-                $onb = !empty($profile['name']) ? 'email' : 'name';
-            }
+            $onb = $channel === 'web' || Settings::get('onboarding_social') ? 'new' : 'done'; // new: el diagrama todavía no ha empezado
             $id = DB::insert('conversations', array(
                 'channel'     => $channel,
                 'external_id' => $ext,
@@ -368,9 +363,9 @@ class Core
         // Idioma + traducción: el primer mensaje siempre (es la consulta); luego, no en las respuestas de nombre/correo
         // (mientras se insiste en el correo, sí se traducen los mensajes largos: son parte de la consulta).
         $o = array('ext_id' => $ext_id, 'media' => $media);
-        $ask = preg_match('/^[qf]\d+$/', $c['onboarding']) === 1; // respondiendo a una pregunta del robot
+        $ask = preg_match('/^f\d+$/', $c['onboarding']) === 1; // respondiendo a una pregunta del robot
         $long = ($ask || $c['onboarding'] === 'email') && strpos($text, '@') === false && mb_strlen($text) >= 15;
-        if ($text !== '' && ($new || $long || !($ask || in_array($c['onboarding'], array('name', 'email'), true)))) {
+        if ($text !== '' && ($new || $long || !($ask || in_array($c['onboarding'], array('new', 'email'), true)))) {
             $a = AI::analyze($text);
             $o['lang'] = $a['lang'];
             $o['translated'] = $a['translation'];
@@ -509,14 +504,14 @@ class Core
         return (string) preg_replace('/^(me llamo|soy|mi nombre es|my name is|i am|i\'m)\s+/iu', '', $name);
     }
 
-    /** Captura de nombre/correo + respuesta fuera de horario (esta última, solo cuando ya tenemos el correo). */
+    /** El diagrama del robot (flow.php) y, cuando ya ha terminado, el aviso de fuera de horario. */
     private static function bot_flow($c, $text, $new)
     {
         $now = now_ms();
         $closed = Settings::get('ooh_enabled') && !Hours::is_open($now);
         // Robot con caminos dibujados (ver flow.php). Si algo falla, el chat sigue sin robot: nunca se pierde el mensaje.
         $flow = preg_match('/^f\d+$/', $c['onboarding']) === 1;
-        if ($flow || ($new && $c['onboarding'] !== 'done' && Flow::live())) {
+        if ($flow || $c['onboarding'] === 'new') {
             try {
                 if ($flow) {
                     Flow::answer($c, $text);
@@ -529,49 +524,8 @@ class Core
             }
             return;
         }
-        if (preg_match('/^q\d+$/', $c['onboarding'])) { // contesta a una pregunta añadida en el diagrama
-            $email = $c['email'] === '' ? self::find_email($text) : '';
-            if ($email !== '') {
-                self::update($c['id'], array('email' => $email, 'ooh_sent_at' => 0));
-                $c = self::conv($c['id']);
-            }
-            Robot::answer($c, $text);
-            return;
-        }
-        $email = $c['onboarding'] !== 'done' ? self::find_email($text) : '';
-        if ($email !== '') {
-            self::update($c['id'], array('email' => $email, 'ooh_sent_at' => 0)); // el aviso de horario sale justo después
-            $c = self::conv($c['id']);
-        }
-        $done = $email !== '' && $c['onboarding'] === 'email';
-
-        if ($new && $c['onboarding'] !== 'done' && !$done) {
-            // Primera respuesta a un chat nuevo (web, WhatsApp o Facebook): pedir el nombre (o el correo si ya lo conocemos).
-            self::bot_say($c['id'], $c['onboarding'] === 'email' ? 'welcome_known' : 'welcome');
-        } elseif ($c['onboarding'] === 'name' && self::has_emoji(self::parse_name($text, $email))) {
-            self::bot_say($c['id'], 'name_emoji'); // no se guarda: se le vuelve a preguntar el nombre
-            return;
-        } elseif ($c['onboarding'] === 'name') {
-            $name = self::parse_name($text, $email);
-            if ($name !== '') {
-                self::update($c['id'], array('name' => mb_substr($name, 0, 120), 'onboarding' => 'email', 'onboarding_tries' => 0));
-                if ($c['email'] !== '') {
-                    $done = true;
-                } else {
-                    Robot::run($c['id'], 'before'); // pasos propios y, después, pide el correo
-                    return;
-                }
-            } elseif ($email !== '') { // solo ha dado el correo: no se le retiene por el nombre
-                $done = true;
-            }
-        } elseif ($c['onboarding'] === 'email' && !$done && self::no_email($text)) {
-            self::set_no_email($c['id']); // dice que no tiene correo: no se le vuelve a pedir
-            $done = true;
-        } elseif ($c['onboarding'] === 'email' && !$done) {
-            self::insist_email($c, $text);
-        }
-        if ($done) { // pasos propios y, después, «Gracias» o «Fuera de horario»
-            Robot::run($c['id'], 'data');
+        if ($c['onboarding'] === 'email') {
+            self::given_email($c, $text);
             return;
         }
 
@@ -581,34 +535,30 @@ class Core
         }
         self::update($c['id'], array('ooh_sent_at' => $now));
         $asks = $c['email'] === '' && ($c['channel'] === 'web' || Settings::get('onboarding_social')) && !self::has_no_email($c['id']);
-        if ($asks && Flow::live() && Flow::wait_email($c['id'], true)) {
+        if ($asks && Flow::wait_email($c['id'], true)) {
             return; // se lo pide la caja del correo y sigue por su camino
         }
-        if ($asks && !Flow::live()) {
-            // Chat antiguo sin correo: primero se pide (al recibirlo sale el aviso de horario).
-            self::update($c['id'], array('onboarding' => 'email', 'onboarding_tries' => 1));
-            self::bot_say($c['id'], 'need_email');
-        } else {
-            self::bot_say($c['id'], 'ooh');
-        }
+        self::bot_say($c['id'], 'ooh');
     }
 
-    /** El cliente no ha dado un correo válido: se le vuelve a pedir (hasta que lo dé o le conteste una persona). */
-    private static function insist_email($c, $text)
+    /** Respuesta al aviso del límite de 24 h, que le pedía el correo, cuando el diagrama no tiene ninguna caja que lo pida. */
+    private static function given_email($c, $text)
     {
-        $tries = (int) $c['onboarding_tries'];
-        $ago = now_ms() - (int) DB::val("SELECT MAX(created_at) FROM messages WHERE conversation_id = ? AND direction = 'bot'", array($c['id']));
-        $bad = strpos($text, '@') !== false; // ha intentado escribir un correo
-        if ($tries >= max(1, (int) Settings::get('email_asks'))) { // evita bucles con contestadores automáticos
-            if ($ago < self::OOH_REPEAT_MS) {
-                return;
+        $email = self::find_email($text);
+        if ($email !== '') {
+            self::update($c['id'], array('email' => $email, 'onboarding' => 'done', 'onboarding_tries' => 0));
+            self::bot_text($c['id'], Settings::pick('¡Gracias! Te responderemos por correo electrónico, en {email}.', 'Thank you! We will answer you by email, at {email}.', $c['lang'], self::conv($c['id'])));
+        } elseif (self::no_email($text)) {
+            self::set_no_email($c['id']);
+            self::update($c['id'], array('onboarding' => 'done', 'onboarding_tries' => 0));
+        } elseif ((int) $c['onboarding_tries'] >= 2) {
+            self::update($c['id'], array('onboarding' => 'done', 'onboarding_tries' => 0));
+        } else {
+            self::update($c['id'], array('onboarding_tries' => (int) $c['onboarding_tries'] + 1));
+            if (strpos($text, '@') !== false) {
+                self::bot_say($c['id'], 'invalid_email');
             }
-            $tries = 0; // vuelve otro día: se le pide de nuevo
-        } elseif (!$bad && $tries > 0 && $ago < self::EMAIL_BURST_MS) {
-            return;
         }
-        self::update($c['id'], array('onboarding_tries' => $tries + 1));
-        self::bot_say($c['id'], $bad ? 'invalid_email' : 'need_email');
     }
 
     /* ---------------------------------------------------------- agentes */
@@ -926,7 +876,7 @@ class Core
         foreach (array('channel', 'name', 'email', 'phone', 'lang', 'country', 'page_url', 'status', 'onboarding', 'last_preview') as $k) {
             $o[$k] = $c[$k];
         }
-        $o['answers'] = Robot::answers($c);
+        $o['answers'] = Flow::answers($c);
         $o['window_open'] = Channels::is_window_open($c);
         return $o;
     }

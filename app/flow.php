@@ -12,8 +12,8 @@
  *   end    pasa a una persona                        sin salidas
  *   timer  empieza solo, cuando pasa un tiempo       salida 0 (no le llegan líneas)
  *
- * Se guarda en el ajuste «robot_flow»: {ver, live, draft}. Mientras no se publica (live = null) funciona el robot anterior
- * (Core::bot_flow y Robot). Mientras espera la respuesta a la caja 7, conversations.onboarding vale «f7» y flow_ver dice con
+ * Se guarda en el ajuste «robot_flow»: {ver, live, draft}. Siempre hay uno publicado: si falta, ensure() publica el de partida.
+ * Mientras espera la respuesta a la caja 7, conversations.onboarding vale «f7» y flow_ver dice con
  * qué versión empezó el chat: al publicar otra, los chats a medias terminan con la suya (se guarda 7 días).
  *
  * El chat de prueba de public/flow.js repite esta lógica: si cambia aquí, hay que cambiarla también allí.
@@ -25,7 +25,9 @@ class Flow
     const MAX_STEPS = 60;         // cajas recorridas como mucho por cada mensaje del cliente
     const KINDS = array('text', 'name', 'email', 'number', 'phone', 'options');
     const CONDS = array('hours', 'channel', 'email', 'name');
-    const SENT = 100000000;       // robot_sent: las cajas de tiempo se numeran aparte de los pasos propios del robot anterior
+    const TIMED = array('no_agent', 'no_client'); // nadie contesta al cliente · el cliente no responde al agente
+    const MAX_MINUTES = 1380;     // 23 h: después WhatsApp y Facebook ya no dejan escribir
+    const SENT = 100000000;       // robot_sent: las cajas de tiempo se numeran aparte de los pasos por tiempo de versiones anteriores (convertidos en cajas, ver own_timers)
 
     /* ------------------------------------------------ guardado */
 
@@ -35,20 +37,105 @@ class Flow
         return (is_array($d) ? $d : array()) + array('ver' => 0, 'live' => null, 'draft' => null);
     }
 
-    /** Grafo publicado, o null si sigue el robot anterior. */
+    /** Grafo publicado. */
     public static function live()
     {
         $l = self::data()['live'];
-        return is_array($l) && !empty($l['nodes']) ? $l : null;
+        if (is_array($l) && !empty($l['nodes'])) {
+            return $l;
+        }
+        self::ensure();
+        return self::data()['live'];
+    }
+
+    /**
+     * Si no hay ningún diagrama publicado, publica el de partida. A una empresa que ya tenía chats se le publica sin la AI ni la
+     * caja del límite de WhatsApp (de eso se sigue ocupando la pestaña «Ajustes»), para que el robot conteste lo mismo que antes; el
+     * completo queda como borrador, salvo que ya tuviera uno. Los chats a medias pasan a la caja que les toca.
+     */
+    public static function ensure()
+    {
+        $d = self::data();
+        if (is_array($d['live']) && !empty($d['live']['nodes'])) {
+            self::own_timers();
+            return;
+        }
+        $map = array();
+        $full = self::starter();
+        $live = DB::val('SELECT 1 FROM conversations WHERE is_test = 0 LIMIT 1') ? self::starter(false, $map) : $full;
+        $ver = (int) $d['ver'] + 1;
+        $since = array();
+        foreach ($live['nodes'] as $x) {
+            if ($x['type'] === 'timer') {
+                $since[(int) $x['id']] = now_ms();
+            }
+        }
+        Settings::put('robot_flow', array('ver' => $ver, 'live' => $live, 'draft' => is_array($d['draft']) && !empty($d['draft']['nodes']) ? $d['draft'] : $full, 'timers' => 1, 'ai' => 1, 'ai2' => 1, 'ai3' => 1, 'win2' => 1, 'since' => $since));
+        foreach ($map as $old => $node) { // «email» en WhatsApp y Facebook es otra caja
+            if ($old === 'email_social') {
+                DB::exec("UPDATE conversations SET onboarding = ?, flow_ver = ? WHERE onboarding = 'email' AND channel <> 'web'", array('f' . $node, $ver));
+            }
+        }
+        foreach ($map as $old => $node) {
+            if ($old !== 'email_social') {
+                DB::exec('UPDATE conversations SET onboarding = ?, flow_ver = ? WHERE onboarding = ?', array('f' . $node, $ver, (string) $old));
+            }
+        }
+        DB::exec("UPDATE conversations SET onboarding = 'done', onboarding_tries = 0 WHERE onboarding LIKE 'q%'"); // preguntas que ya no existen
+        self::own_timers();
+    }
+
+    /** Pasos propios de versiones anteriores (ajuste robot_steps) que estaban activos en esos huecos. */
+    private static function own_steps(array $slots)
+    {
+        $v = Settings::get('robot_steps');
+        $l = is_array($v) && isset($v['steps']) && is_array($v['steps']) ? $v['steps'] : array();
+        return array_values(array_filter($l, function ($x) use ($slots) { return is_array($x) && in_array($x['slot'] ?? '', $slots, true) && !empty($x['on']) && ($x['es'] ?? '') !== ''; }));
+    }
+
+    /** Una sola vez: los mensajes por tiempo de versiones anteriores pasan a ser cajas «Pasa un tiempo», en lo publicado y en el borrador. */
+    private static function own_timers()
+    {
+        if (Settings::get('robot_steps') === null) {
+            return;
+        }
+        $steps = self::own_steps(self::TIMED);
+        $d = self::data();
+        foreach (array('live', 'draft') as $k) {
+            if (!$steps || !is_array($d[$k]) || empty($d[$k]['nodes'])) {
+                continue;
+            }
+            $g = $d[$k];
+            $id = 0;
+            $x0 = 0;
+            foreach ($g['nodes'] as $x) {
+                $id = max($id, (int) $x['id']);
+                $x0 = max($x0, (int) $x['x']);
+            }
+            foreach ($steps as $i => $x) {
+                $at = function ($y) use ($x0, $i) { return $x0 > 0 ? array('x' => $x0 + 240 * ($i + 1), 'y' => $y) : array('x' => 0, 'y' => 0); }; // si todo está a 0, lo coloca flow.js
+                $g['nodes'][] = array('id' => ++$id, 'type' => 'timer', 'title' => $x['title'], 'trigger' => $x['slot'], 'minutes' => max(1, min(self::MAX_MINUTES, (int) $x['minutes'])),
+                    'channel' => $x['channel'], 'when' => $x['when'], 'stop' => 0, 'busy' => $x['slot'] === 'no_client' ? 1 : 0) + $at(24);
+                $g['nodes'][] = array('id' => ++$id, 'type' => 'say', 'title' => $x['title'], 'es' => $x['es'], 'en' => $x['en']) + $at(174);
+                $g['nodes'][] = array('id' => ++$id, 'type' => 'end', 'title' => 'Fin') + $at(324);
+                $g['edges'][] = array('f' => $id - 2, 'p' => '0', 't' => $id - 1);
+                $g['edges'][] = array('f' => $id - 1, 'p' => '0', 't' => $id);
+                if ($k === 'live') {
+                    $d['since'][$id - 2] = now_ms(); // no se repite a los chats que ya lo habían recibido
+                }
+            }
+            $d[$k] = $g;
+        }
+        if ($steps) {
+            Settings::put('robot_flow', $d);
+        }
+        Settings::forget('robot_steps');
     }
 
     public static function draft()
     {
         $d = self::data();
         $g = is_array($d['draft']) && !empty($d['draft']['nodes']) ? $d['draft'] : self::live();
-        if (!$g) {
-            return self::from_settings();
-        }
         return self::missing_window($g) ? self::add_window($g) : $g;
     }
 
@@ -59,7 +146,7 @@ class Flow
     }
 
     /**
-     * ¿Se encarga este diagrama del aviso antes del límite de 24 h de WhatsApp y Facebook? (si no, sigue el de Tiempos)
+     * ¿Se encarga este diagrama del aviso antes del límite de 24 h de WhatsApp y Facebook? (si no, lo envía el de la pestaña «Ajustes», desde el cron)
      * $channel: solo ese canal ('whatsapp' o 'facebook'); null = los dos.
      */
     public static function handles_window($g = null, $channel = null)
@@ -371,7 +458,7 @@ class Flow
     /** ¿Está la caja «AI» en el diagrama publicado? */
     public static function has_ai()
     {
-        foreach (self::live()['nodes'] ?? array() as $x) {
+        foreach (self::live()['nodes'] as $x) {
             if ($x['type'] === 'ai') {
                 return true;
             }
@@ -407,7 +494,7 @@ class Flow
         }
         // Desde cuándo está activa cada caja de tiempo: una nueva no se aplica a los chats que ya llevaban tiempo esperando.
         $old = array();
-        foreach ($d['live'] ? $d['live']['nodes'] : array() as $x) {
+        foreach ($d['live']['nodes'] ?? array() as $x) {
             if ($x['type'] === 'timer') {
                 $old[(int) $x['id']] = $x;
             }
@@ -424,27 +511,12 @@ class Flow
         log_error('Robot: diagrama publicado por ' . $me['name']);
     }
 
-    /** Vuelve al robot anterior; el diagrama queda como borrador. */
-    public static function off($me)
-    {
-        $d = self::data();
-        if ($d['live']) {
-            cache_set('flow:' . (int) $d['ver'], $d['live'], 7 * 86400);
-            $d['draft'] = $d['draft'] ?: $d['live'];
-            $d['live'] = null;
-            Settings::put('robot_flow', $d);
-            log_error('Robot: vuelta al robot anterior por ' . $me['name']);
-        }
-    }
-
-    /** Descarta el borrador: vuelve a lo publicado o, si no hay nada publicado, al diagrama equivalente al robot anterior. */
+    /** Descarta el borrador: vuelve a lo publicado. */
     public static function discard()
     {
         $d = self::data();
         $d['draft'] = null;
-        if ($d['live']) {
-            $d['timers'] = 1;
-        }
+        $d['timers'] = 1;
         Settings::put('robot_flow', $d);
     }
 
@@ -519,7 +591,7 @@ class Flow
                 $n['turns'] = max(1, min(10, (int) $str($x, 'turns')));
             }
             if ($type === 'timer') {
-                $n += array('trigger' => $pick($x, 'trigger', Robot::TIMED), 'minutes' => max(1, min(Robot::MAX_MINUTES, (int) $str($x, 'minutes'))),
+                $n += array('trigger' => $pick($x, 'trigger', self::TIMED), 'minutes' => max(1, min(self::MAX_MINUTES, (int) $str($x, 'minutes'))),
                     'channel' => $pick($x, 'channel', array('all', 'web', 'whatsapp', 'facebook', 'social')), 'when' => $pick($x, 'when', array('always', 'open', 'closed')),
                     'stop' => empty($x['stop']) ? 0 : 1, 'busy' => empty($x['busy']) ? 0 : 1);
             }
@@ -636,10 +708,13 @@ class Flow
         return $bad;
     }
 
-    /* ------------------------------------------------ diagrama equivalente al robot anterior */
+    /* ------------------------------------------------ diagrama de partida */
 
-    /** Construye el diagrama con los textos y pasos que hay en Configuración del robot anterior. */
-    public static function from_settings()
+    /**
+     * El diagrama de partida, con los textos de los ajustes: nombre, correo, horario y pasa a una persona. $full: con la pregunta, la
+     * AI y la caja del límite de WhatsApp. $map: en qué caja queda cada estado de los chats anteriores a los diagramas (ver ensure).
+     */
+    private static function starter($full = true, &$map = array())
     {
         $nodes = array();
         $edges = array();
@@ -656,11 +731,8 @@ class Flow
         $mail = array('tries' => max(1, (int) Settings::get('email_asks')), 'retry_es' => $s('invalid_email_es'), 'retry_en' => $s('invalid_email_en'), 'need_es' => $s('need_email_es'), 'need_en' => $s('need_email_en'));
 
         // Encadena los pasos propios de un hueco. $from = salidas pendientes [[caja, salida], …]; devuelve las nuevas.
-        $chain = function ($slot, $from) use ($add, $link, $ask) {
-            foreach (Robot::steps($slot) as $x) {
-                if (!(int) $x['on'] || $x['es'] === '') {
-                    continue;
-                }
+        $chain = function ($slot, $from) use ($add, $link, $ask, &$map) {
+            foreach (self::own_steps(array($slot)) as $x) {
                 $skip = array(); // salidas que se saltan este paso
                 if ($x['channel'] !== 'all' && $slot !== 'before') {
                     $c = $add('cond', '¿Qué canal?', array('cond' => 'channel'));
@@ -687,6 +759,9 @@ class Flow
                 $q = $x['type'] === 'question';
                 $n = $q ? $add('ask', $x['title'], $ask($x['kind'], $x['es'], $x['en'], array('opts_es' => $x['opts_es'], 'opts_en' => $x['opts_en'])))
                     : $add('say', $x['title'], array('es' => $x['es'], 'en' => $x['en']));
+                if ($q) {
+                    $map['q' . (int) $x['id']] = $n;
+                }
                 foreach ($from as $o) {
                     $link($o[0], $o[1], $n);
                 }
@@ -715,6 +790,7 @@ class Flow
         $m2 = $add('ask', 'Pide el correo (WhatsApp y Facebook)', $ask('email', $s('welcome_known_es'), $s('welcome_known_en'), $mail));
         $link($chan, 1, $m2);
         $link($chan, 2, $m2);
+        $map += array('name' => $name, 'email_social' => $m2, 'email' => $m1);
         $from = $chain('data', array(array($m1, 0), array($m2, 0)));
         $thanks = $add('say', 'Gracias', array('es' => $s('thanks_es'), 'en' => $s('thanks_en')));
         if ((int) Settings::get('ooh_enabled')) {
@@ -730,7 +806,11 @@ class Flow
         }
         $from = $chain('end', $from);
         $join($from, $add('end', 'Pasa a una persona'));
-        $g = self::add_question(self::add_ai(array('nodes' => $nodes, 'edges' => $edges)));
+        $g = array('nodes' => $nodes, 'edges' => $edges);
+        if (!$full) {
+            return $g;
+        }
+        $g = self::add_question(self::add_ai($g));
         return (int) Settings::get('window_notice_enabled') ? self::add_window($g) : $g;
     }
 
@@ -795,9 +875,6 @@ class Flow
     {
         $d = self::data();
         $g = self::live();
-        if (!$g) {
-            return;
-        }
         list(, $e) = self::index($g);
         foreach ($g['nodes'] as $x) {
             $next = $x['type'] === 'timer' ? ($e[(int) $x['id']]['0'] ?? 0) : 0;
@@ -806,7 +883,7 @@ class Flow
             }
             $f = $x['trigger'] === 'no_agent' ? array('last_customer_at', 'last_agent_at') : array('last_agent_at', 'last_customer_at');
             // Solo dentro de las 24 h desde el último mensaje del cliente. Las que paran el tiempo valen también para lo anterior
-            // a publicarlas (window_try_at evita repetir el aviso que ya hubiera enviado el robot anterior).
+            // a publicarlas (window_try_at evita repetir el aviso que ya se hubiera enviado).
             $sql = "SELECT * FROM conversations WHERE is_test = 0 AND status = 'open' AND $f[0] > $f[1] AND $f[0] <= ? AND $f[0] > ? AND last_customer_at > ?"
                 . ((int) $x['busy'] ? '' : " AND onboarding = 'done'") . ((int) $x['stop'] ? ' AND window_try_at < last_customer_at' : '') . ($x['channel'] === 'social' ? " AND channel IN ('whatsapp', 'facebook')" : ($x['channel'] !== 'all' ? ' AND channel = ?' : '')) . ' LIMIT 50';
             $p = array($now - (int) $x['minutes'] * 60000, (int) $x['stop'] ? 0 : (int) ($d['since'][(int) $x['id']] ?? 0), $now - Channels::WINDOW_MS + 60000);
@@ -873,7 +950,7 @@ class Flow
                     if ($x['kind'] === 'text' && ($n[(int) ($e[(int) $x['id']]['0'] ?? 0)]['type'] ?? '') === 'ai') {
                         $q = self::earlier_question($id);
                         if ($q !== '') {
-                            Robot::save_answer($id, 'n' . (int) $x['id'], $x['title'], $q);
+                            self::save_answer($id, 'n' . (int) $x['id'], $x['title'], $q);
                             break;
                         }
                     }
@@ -1107,7 +1184,7 @@ class Flow
                 Core::update($id, array('name' => mb_substr($value, 0, 120)));
             }
         } elseif ($x['kind'] !== 'email') {
-            Robot::save_answer($id, 'n' . (int) $x['id'], $x['title'], $value);
+            self::save_answer($id, 'n' . (int) $x['id'], $x['title'], $value);
         }
         self::go($id, $g, $e[(int) $x['id']][$port] ?? 0);
     }
@@ -1135,10 +1212,53 @@ class Flow
             case 'phone':
                 return array(strlen(preg_replace('/\D/', '', $t)) >= 6, $t, '0');
             case 'options':
-                $i = Robot::option($x, $t);
+                $i = self::option($x, $t);
                 return array($i >= 0, $i >= 0 ? $x['opts_es'][$i] : '', (string) max(0, $i));
             default:
                 return array(true, $t, '0');
         }
+    }
+
+    /* ------------------------------------------------ respuestas del cliente */
+
+    /** Lo que ha contestado en ese chat: ['a' => [{id, l, v}]]. */
+    private static function state($c)
+    {
+        $d = json_decode((string) ($c['answers'] ?? ''), true);
+        return array('a' => isset($d['a']) && is_array($d['a']) ? $d['a'] : array());
+    }
+
+    /** Respuestas del cliente, para la ficha: [{label, value}]. */
+    public static function answers($c)
+    {
+        return array_map(function ($x) { return array('label' => (string) $x['l'], 'value' => (string) $x['v']); }, self::state($c)['a']);
+    }
+
+    /** Guarda una respuesta en la ficha (sustituye la anterior a la misma pregunta) y la anota en el chat. */
+    private static function save_answer($conv_id, $key, $label, $value)
+    {
+        $value = clean_line($value, 300);
+        $value = $value !== '' ? $value : '(archivo)';
+        $st = self::state(Core::conv($conv_id));
+        $st['a'] = array_values(array_filter($st['a'], function ($x) use ($key) { return $x['id'] !== $key; }));
+        $st['a'][] = array('id' => $key, 'l' => $label, 'v' => $value);
+        Core::update($conv_id, array('answers' => json_encode($st, JSON_UNESCAPED_UNICODE)));
+        Core::note($conv_id, $label . ': ' . $value);
+    }
+
+    /** Posición de la opción elegida (por número o por texto), o -1. */
+    private static function option($s, $t)
+    {
+        if (preg_match('/^\D{0,3}(\d{1,2})\D{0,3}$/u', $t, $m) && isset($s['opts_es'][(int) $m[1] - 1])) {
+            return (int) $m[1] - 1;
+        }
+        foreach (array($s['opts_es'], $s['opts_en']) as $list) {
+            foreach ($list as $i => $o) {
+                if (mb_strtolower($o) === mb_strtolower($t) && isset($s['opts_es'][$i])) {
+                    return (int) $i;
+                }
+            }
+        }
+        return -1;
     }
 }
